@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from .models import Team, TeamMembership, TeamSlugRedirect
-from apps.accounts.models import User, AccountStatus
+from apps.accounts.models import User, AccountStatus, VisibilityLevel
 
 
 class TeamMemberItemSerializer(serializers.ModelSerializer):
@@ -31,8 +31,19 @@ class TeamMemberItemSerializer(serializers.ModelSerializer):
         return ""
 
     def get_photo(self, obj):
-        if hasattr(obj.user, "profile") and obj.user.profile and obj.user.profile.photo:
-            return obj.user.profile.photo.url
+        profile = getattr(obj.user, "profile", None)
+        if not profile or not profile.photo:
+            return None
+        vis = profile.photo_visibility
+        if vis == VisibilityLevel.PUBLIC:
+            return profile.photo.url
+        request = self.context.get("request")
+        req_user = request.user if request and request.user.is_authenticated else None
+        if req_user and req_user.is_approved:
+            if vis == VisibilityLevel.INTERNAL:
+                return profile.photo.url
+            if req_user == obj.user or req_user.can_manage_site:
+                return profile.photo.url
         return None
 
 
@@ -112,7 +123,7 @@ class TeamDetailSerializer(serializers.ModelSerializer):
         active_memberships = obj.memberships.filter(
             user__status=AccountStatus.APPROVED, is_active=True
         ).select_related("user", "user__profile")
-        return TeamMemberItemSerializer(active_memberships, many=True).data
+        return TeamMemberItemSerializer(active_memberships, many=True, context=self.context).data
 
     def get_publications_count(self, obj) -> int:
         return obj.publications.count()

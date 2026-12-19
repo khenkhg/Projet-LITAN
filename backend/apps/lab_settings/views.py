@@ -1,11 +1,38 @@
-# Placeholder — implemented in Milestone 1E
-from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.accounts.permissions import IsDirectorOrAdmin
 from .models import LabSettings
+from .serializers import LabSettingsSerializer
+
 
 class LabSettingsView(APIView):
-    permission_classes = [AllowAny]
+    """
+    Singleton lab presentation & contact info endpoint.
+    - GET: public.
+    - PUT / PATCH: director or site admin only.
+    """
+
+    def get_permissions(self):
+        if self.request.method in ("GET", "HEAD", "OPTIONS"):
+            return [AllowAny()]
+        return [IsDirectorOrAdmin()]
+
     def get(self, request):
         obj = LabSettings.get()
-        return Response({"name": obj.name, "presentation": obj.presentation})
+        return Response(LabSettingsSerializer(obj).data)
+
+    def put(self, request):
+        obj = LabSettings.get()
+        serializer = LabSettingsSerializer(obj, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+    def patch(self, request):
+        obj = LabSettings.get()
+        serializer = LabSettingsSerializer(obj, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)

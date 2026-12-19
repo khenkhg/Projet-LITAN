@@ -1,29 +1,38 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import api from '@/services/api'
+import type { LabSettings } from '@/types'
 
 export default function Footer() {
   const { t } = useTranslation()
   const year = new Date().getFullYear()
 
+  const { data: settings } = useQuery<LabSettings>({
+    queryKey: ['lab-settings'],
+    queryFn: async () => (await api.get<LabSettings>('/lab-settings/')).data,
+    staleTime: 1000 * 60 * 10,
+  })
+
   return (
     <footer className="bg-gray-900 text-gray-300 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {/* Lab identity */}
           <div>
             <div className="flex items-center gap-2 mb-3">
               <div className="w-8 h-8 bg-primary-500 rounded flex items-center justify-center">
                 <span className="text-white font-bold text-sm">L</span>
               </div>
-              <span className="text-white font-semibold">Laboratoire LITAN</span>
+              <span className="text-white font-semibold">
+                {settings?.name || 'Laboratoire LITAN'}
+              </span>
             </div>
-            <p className="text-sm">{t('footer.address')}</p>
+            <p className="text-sm">{settings?.address || t('footer.address')}</p>
           </div>
 
-          {/* Quick links */}
           <div>
             <h3 className="text-white font-medium mb-3 text-sm uppercase tracking-wider">
-              Navigation rapide
+              {t('nav.quickLinks')}
             </h3>
             <ul className="space-y-1 text-sm">
               {[
@@ -42,16 +51,19 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Contact */}
           <div>
             <h3 className="text-white font-medium mb-3 text-sm uppercase tracking-wider">
               {t('contact.title')}
             </h3>
             <address className="not-italic text-sm space-y-1">
-              <p>ESTIN, Béjaïa 06000, Algérie</p>
+              <p>{settings?.address || t('footer.address')}</p>
+              {settings?.contact_phone && <p>{settings.contact_phone}</p>}
               <p>
-                <a href="mailto:litan@estin.dz" className="hover:text-white transition-colors">
-                  litan@estin.dz
+                <a
+                  href={`mailto:${settings?.contact_email || 'litan@estin.dz'}`}
+                  className="hover:text-white transition-colors"
+                >
+                  {settings?.contact_email || 'litan@estin.dz'}
                 </a>
               </p>
             </address>

@@ -2,6 +2,7 @@
   "nav": {
     "home": "Accueil",
     "laboratory": "Laboratoire",
+    "news": "Actualités",
     "teams": "Équipes",
     "members": "Membres",
     "publications": "Publications",
@@ -14,7 +15,9 @@
     "logout": "Se déconnecter",
     "login": "Se connecter",
     "openMenu": "Ouvrir le menu",
-    "closeMenu": "Fermer le menu"
+    "closeMenu": "Fermer le menu",
+    "skipToContent": "Aller au contenu principal",
+    "quickLinks": "Navigation rapide"
   },
   "footer": {
     "rights": "© {{year}} Laboratoire LITAN – ESTIN. Tous droits réservés.",
@@ -23,8 +26,12 @@
   "home": {
     "title": "Bienvenue au Laboratoire LITAN",
     "subtitle": "Laboratoire d'Informatique et Technologies Avancées du Numérique",
+    "discoverLab": "Découvrir le laboratoire",
+    "exploreTeams": "Voir les équipes",
     "latestNews": "Actualités récentes",
     "latestPublications": "Publications récentes",
+    "noNews": "Aucune actualité publiée pour le moment.",
+    "noPublications": "Aucune publication enregistrée pour le moment.",
     "viewAll": "Voir tout",
     "learnMore": "En savoir plus"
   },
@@ -35,37 +42,145 @@
     "rejectedMessage": "Votre demande d'accès a été rejetée. Contactez l'administration pour plus d'informations.",
     "logoutSuccess": "Vous avez été déconnecté.",
     "pendingBadge": "En attente",
-    "approvedBadge": "Membre approuvé"
+    "approvedBadge": "Membre approuvé",
+    "loginRequired": "Vous devez être connecté avec un compte approuvé pour accéder à cette page.",
+    "forbidden": "Vous n'avez pas les autorisations nécessaires pour accéder à cette page."
+  },
+  "lab": {
+    "title": "Présentation du laboratoire",
+    "defaultPresentation": "La présentation du laboratoire sera bientôt complétée par la direction.",
+    "editSettings": "Modifier la présentation et les coordonnées",
+    "name": "Nom du laboratoire",
+    "presentation": "Présentation",
+    "contactEmail": "E-mail de contact",
+    "contactPhone": "Téléphone",
+    "address": "Adresse",
+    "mapEmbedUrl": "URL de carte intégrée (iframe)",
+    "saved": "Paramètres du laboratoire mis à jour.",
+    "viewTeams": "Découvrir nos équipes de recherche"
+  },
+  "news": {
+    "title": "Actualités",
+    "subtitle": "La vie scientifique et les annonces du laboratoire LITAN et de ses équipes.",
+    "addNews": "Publier une actualité",
+    "editNews": "Modifier l'actualité",
+    "labWide": "Laboratoire",
+    "draft": "Brouillon",
+    "published": "Publié",
+    "publish": "Publier",
+    "unpublish": "Dépublier",
+    "empty": "Aucune actualité disponible pour le moment.",
+    "form": {
+      "title": "Titre",
+      "summary": "Résumé",
+      "content": "Contenu",
+      "team": "Portée / Équipe",
+      "teamLabWide": "Laboratoire entier (direction)",
+      "image": "Image à la une",
+      "isPublished": "Publier immédiatement"
+    },
+    "deleteConfirm": "Supprimer définitivement cette actualité ?"
   },
   "members": {
     "title": "Annuaire des membres",
+    "subtitle": "Enseignants-chercheurs, doctorants et membres associés du laboratoire LITAN.",
     "profile": "Profil",
     "team": "Équipe",
+    "allTeams": "Toutes les équipes",
+    "allTypes": "Tous les types",
     "type": {
       "permanent": "Permanent",
       "associate": "Associé"
     },
     "researchDomains": "Domaines de recherche",
     "bio": "Biographie",
-    "links": "Liens",
+    "contact": "Coordonnées",
+    "email": "E-mail",
+    "phone": "Téléphone",
+    "office": "Bureau",
+    "links": "Liens externes",
     "works": "Travaux",
     "publications": "Publications",
+    "noMembers": "Aucun membre trouvé.",
+    "noPublications": "Aucune publication rattachée pour le moment.",
+    "noWorks": "Aucun travail renseigné.",
     "downloadCV": "Télécharger le CV (PDF)",
     "editProfile": "Modifier mon profil",
+    "saveProfile": "Enregistrer le profil",
+    "profileSaved": "Profil mis à jour avec succès.",
+    "photo": "Photo de profil",
+    "photoHelp": "Formats autorisés : JPG, PNG, WEBP, GIF (max 5 Mo).",
+    "domainsHelp": "Séparés par des virgules ou des sauts de ligne.",
+    "privacyNotice": "Conformément à la loi algérienne n° 18-07, choisissez la visibilité de chaque information de votre profil.",
     "visibility": {
+      "label": "Visibilité",
       "public": "Public",
-      "internal": "Membres",
+      "internal": "Membres connectés",
       "private": "Privé"
+    },
+    "orcid": "ORCID iD",
+    "googleScholar": "Google Scholar",
+    "researchGate": "ResearchGate",
+    "linkedIn": "LinkedIn",
+    "website": "Site personnel",
+    "worksSection": {
+      "addWork": "Ajouter un travail",
+      "editWork": "Modifier le travail",
+      "deleteConfirm": "Supprimer ce travail ?",
+      "category": "Catégorie",
+      "categories": {
+        "project": "Projet",
+        "internship": "Stage",
+        "supervision": "Encadrement"
+      },
+      "title": "Titre",
+      "description": "Description",
+      "role": "Rôle",
+      "status": "Statut",
+      "statuses": {
+        "ongoing": "En cours",
+        "completed": "Terminé"
+      },
+      "startDate": "Date de début",
+      "endDate": "Date de fin",
+      "institution": "Institution / Partenaire",
+      "includeInCv": "Inclure dans le CV PDF",
+      "order": "Ordre d'affichage"
     }
   },
   "teams": {
     "title": "Équipes de recherche",
+    "subtitle": "Découvrez les équipes du laboratoire, leurs axes de recherche, leurs membres et leurs publications.",
     "researchAxes": "Axes de recherche",
+    "axesPlaceholder": "Un axe de recherche par ligne",
     "teamMembers": "Membres de l'équipe",
-    "editTeam": "Modifier la page de l'équipe"
+    "teamPublications": "Publications de l'équipe",
+    "leader": "Responsable",
+    "noLeader": "Non désigné",
+    "membersCount": "{{count}} membre(s)",
+    "publicationsCount": "{{count}} publication(s)",
+    "editTeam": "Modifier la page de l'équipe",
+    "createTeam": "Créer une équipe",
+    "mergeTeam": "Fusionner",
+    "mergeTarget": "Équipe cible",
+    "keepSourceLeader": "Conserver le responsable de l'équipe source",
+    "mergeConfirm": "Cette action déplacera les membres, actualités, offres et publications vers l'équipe cible et supprimera l'équipe source.",
+    "noTeams": "Aucune équipe enregistrée.",
+    "noMembers": "Aucun membre actif dans cette équipe.",
+    "noPublications": "Aucune publication associée à cette équipe.",
+    "redirectNotice": "Cette équipe a été renommée ou fusionnée. Redirection vers {{name}}…",
+    "deleteConfirm": "Supprimer cette équipe ?",
+    "form": {
+      "name": "Nom de l'équipe",
+      "slug": "Slug URL",
+      "acronym": "Acronyme",
+      "description": "Résumé des travaux",
+      "leader": "Responsable d'équipe"
+    }
   },
   "publications": {
     "title": "Publications",
+    "subtitle": "Production scientifique du laboratoire LITAN, filtrable par équipe, auteur, année et type.",
     "type": {
       "journal": "Article de revue",
       "conference": "Communication de conférence",
@@ -76,55 +191,184 @@
       "other": "Autre"
     },
     "addPublication": "Ajouter une publication",
-    "importDOI": "Importer via DOI",
-    "exportBibtex": "Exporter en BibTeX",
-    "filterByTeam": "Filtrer par équipe",
-    "filterByAuthor": "Filtrer par auteur",
-    "filterByYear": "Filtrer par année",
-    "filterByType": "Filtrer par type"
+    "editPublication": "Modifier la publication",
+    "importDOI": "Importer via DOI (Crossref)",
+    "fetchDOI": "Récupérer",
+    "fetchingDOI": "Recherche sur Crossref…",
+    "doiPlaceholder": "Ex : 10.1109/ACCESS.2024.1234567",
+    "doiPreviewNotice": "Vérifiez et complétez les informations importées (notamment les auteurs membres du labo) avant d'enregistrer.",
+    "doiAlreadyExists": "Attention : une publication avec ce DOI existe déjà dans la base.",
+    "exportBibtex": "Exporter BibTeX",
+    "exportFilteredBibtex": "Exporter la liste (BibTeX)",
+    "filterByTeam": "Équipe",
+    "filterByAuthor": "Auteur (nom ou membre)",
+    "filterByYear": "Année",
+    "filterByType": "Type",
+    "all": "Tous",
+    "resetFilters": "Réinitialiser",
+    "noPublications": "Aucune publication ne correspond aux critères.",
+    "deleteConfirm": "Supprimer définitivement cette publication ?",
+    "authors": "Auteurs",
+    "addAuthor": "Ajouter un auteur",
+    "authorNamePlaceholder": "Nom tel que publié",
+    "linkMember": "Lier à un membre (optionnel)",
+    "externalAuthor": "Auteur externe",
+    "form": {
+      "title": "Titre",
+      "type": "Type de publication",
+      "year": "Année",
+      "publicationDate": "Date de publication",
+      "venue": "Revue / Conférence / Éditeur",
+      "volume": "Volume",
+      "issue": "Numéro",
+      "pages": "Pages",
+      "doi": "DOI",
+      "url": "URL",
+      "abstract": "Résumé"
+    }
   },
   "equipment": {
     "title": "Équipements et plateformes",
-    "specifications": "Caractéristiques",
+    "subtitle": "Robots, drones, stations de calcul et ressources matérielles du laboratoire.",
+    "specifications": "Caractéristiques techniques",
     "location": "Localisation",
-    "bookingComingSoon": "Réservation (bientôt disponible)"
+    "category": "Catégorie",
+    "operational": "Opérationnel",
+    "unavailable": "Indisponible",
+    "bookingComingSoon": "Réserver (plateforme externe bientôt disponible)",
+    "openBooking": "Réserver",
+    "addEquipment": "Ajouter un équipement",
+    "editEquipment": "Modifier l'équipement",
+    "addPhoto": "Ajouter une photo",
+    "photoCaption": "Légende",
+    "primaryPhoto": "Photo principale",
+    "noEquipment": "Aucun équipement répertorié pour le moment.",
+    "noSpecs": "Aucune caractéristique renseignée.",
+    "deleteConfirm": "Supprimer cet équipement ?",
+    "form": {
+      "name": "Nom",
+      "slug": "Slug URL",
+      "category": "Catégorie",
+      "description": "Description",
+      "location": "Localisation",
+      "bookingUrl": "URL de réservation future (optionnel)",
+      "isOperational": "Opérationnel",
+      "specificationsHelp": "Format JSON clé-valeur. Ex : {\"GPU\": \"RTX 4090\", \"RAM\": \"128 Go\"}"
+    }
   },
   "offers": {
-    "title": "Offres académiques",
+    "title": "Offres de stages, PFE et thèses",
+    "subtitle": "Sujets encadrés ouverts au laboratoire LITAN. Les offres expirées sont masquées automatiquement.",
     "type": {
       "stage": "Stage",
       "pfe": "PFE",
       "these": "Thèse de doctorat",
       "postdoc": "Post-doctorat"
     },
+    "status": {
+      "draft": "Brouillon",
+      "pending_review": "En attente de validation",
+      "validated": "Validée et publiée",
+      "rejected": "Rejetée"
+    },
     "supervisor": "Encadrant",
     "deadline": "Date limite",
     "duration": "Durée",
+    "requirements": "Prérequis",
     "contactSupervisor": "Contacter l'encadrant",
+    "addOffer": "Proposer une offre",
+    "editOffer": "Modifier l'offre",
+    "submit": "Soumettre à validation",
+    "validate": "Valider et publier",
+    "reject": "Rejeter",
+    "tabs": {
+      "public": "Offres ouvertes",
+      "mine": "Mes offres",
+      "toReview": "À valider"
+    },
+    "allTypes": "Tous les types",
+    "allTeams": "Toutes les équipes",
     "expired": "Expirée",
-    "noOffers": "Aucune offre disponible en ce moment."
+    "noOffers": "Aucune offre disponible en ce moment.",
+    "deleteConfirm": "Supprimer cette offre ?",
+    "form": {
+      "title": "Titre de l'offre",
+      "offerType": "Type d'offre",
+      "team": "Équipe",
+      "description": "Description",
+      "requirements": "Prérequis",
+      "duration": "Durée",
+      "deadline": "Date limite",
+      "contactEmail": "E-mail de contact de l'encadrant",
+      "saveDraft": "Enregistrer en brouillon",
+      "submitNow": "Enregistrer et soumettre à validation"
+    }
   },
   "links": {
     "title": "Liens utiles",
-    "membersOnly": "Membres uniquement"
+    "subtitle": "Plateformes de publication, bibliothèques en ligne et organismes utiles à la recherche.",
+    "membersOnly": "Membres uniquement",
+    "public": "Public",
+    "generalCategory": "Général",
+    "addLink": "Ajouter un lien",
+    "editLink": "Modifier le lien",
+    "noLinks": "Aucun lien disponible pour le moment.",
+    "deleteConfirm": "Supprimer ce lien ?",
+    "form": {
+      "title": "Titre",
+      "url": "URL",
+      "category": "Catégorie",
+      "description": "Description",
+      "isInternal": "Réservé aux membres connectés",
+      "order": "Ordre d'affichage"
+    }
   },
   "contact": {
     "title": "Contact",
+    "subtitle": "Pour toute demande d'information scientifique ou de collaboration, contactez le laboratoire LITAN.",
     "email": "E-mail",
     "phone": "Téléphone",
-    "address": "Adresse"
+    "address": "Adresse",
+    "notProvided": "Non renseigné"
+  },
+  "admin": {
+    "title": "Administration & Pilotage",
+    "subtitle": "Validation des comptes, gestion des équipes, modération des contenus et paramètres du laboratoire.",
+    "tabs": {
+      "pending": "Comptes en attente",
+      "teams": "Équipes",
+      "settings": "Laboratoire & Contact",
+      "news": "Modération actualités",
+      "offers": "Validation offres"
+    },
+    "noPending": "Aucun compte en attente de validation.",
+    "approve": "Approuver",
+    "reject": "Rejeter",
+    "memberType": "Type de membre",
+    "assignTeam": "Équipe (optionnel)",
+    "noTeam": "Aucune équipe",
+    "approvedSuccess": "Compte approuvé.",
+    "rejectedSuccess": "Compte rejeté.",
+    "joinedOn": "Inscrit le"
   },
   "common": {
     "loading": "Chargement…",
     "error": "Une erreur s'est produite.",
     "notFound": "Page introuvable.",
     "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "create": "Créer",
     "cancel": "Annuler",
     "edit": "Modifier",
     "delete": "Supprimer",
     "confirm": "Confirmer",
+    "close": "Fermer",
     "back": "Retour",
     "search": "Rechercher",
-    "noResults": "Aucun résultat."
+    "noResults": "Aucun résultat.",
+    "actions": "Actions",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "pageOf": "Page {{page}} sur {{total}}"
   }
 }

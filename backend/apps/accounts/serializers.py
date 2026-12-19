@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from config.validators import validate_image_upload
 from .models import User, MemberProfile, VisibilityLevel, AccountStatus, MemberType
 from apps.teams.models import Team
 
@@ -194,3 +195,6 @@ class MemberProfileUpdateSerializer(serializers.ModelSerializer):
             "website_url",
             "links_visibility",
         ]
+
+    def validate_photo(self, value):
+        return validate_image_upload(value)
