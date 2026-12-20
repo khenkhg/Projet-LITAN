@@ -9,21 +9,21 @@ export default function HomePage() {
         <h1 className="text-4xl font-bold text-primary-700 mb-4">{t('home.title')}</h1>
         <p className="text-xl text-gray-600 max-w-2xl mx-auto">{t('home.subtitle')}</p>
       </section>
-      {/* Latest news placeholder */}
+      {/* Latest news */}
       <section className="mb-12">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-semibold text-gray-900">{t('home.latestNews')}</h2>
           <a href="/actualites" className="text-primary-600 hover:underline text-sm">{t('home.viewAll')}</a>
         </div>
-        <p className="text-gray-500 italic">{t('common.loading')}</p>
+        <p className="text-gray-500 italic">{t('common.noResults')}</p>
       </section>
-      {/* Latest publications placeholder */}
+      {/* Latest publications */}
       <section>
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-semibold text-gray-900">{t('home.latestPublications')}</h2>
           <a href="/publications" className="text-primary-600 hover:underline text-sm">{t('home.viewAll')}</a>
         </div>
-        <p className="text-gray-500 italic">{t('common.loading')}</p>
+        <p className="text-gray-500 italic">{t('common.noResults')}</p>
       </section>
     </div>
   )

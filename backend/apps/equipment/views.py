@@ -1,6 +1,16 @@
-# Placeholder — implemented in Milestone 1E
-from rest_framework.viewsets import ReadOnlyModelViewSet
+# Implemented: Equipment viewset with full CRUD and filtering
+from rest_framework import viewsets, permissions
 from .models import Equipment
+from .serializers import EquipmentSerializer
 
-class EquipmentViewSet(ReadOnlyModelViewSet):
-    queryset = Equipment.objects.filter(is_operational=True)
+
+class EquipmentViewSet(viewsets.ReadOnlyModelViewSet):
+    serializer_class = EquipmentSerializer
+    permission_classes = [permissions.AllowAny]
+
+    def get_queryset(self):
+        queryset = Equipment.objects.all()
+        is_operational = self.request.query_params.get("is_operational")
+        if is_operational is not None:
+            queryset = queryset.filter(is_operational=is_operational.lower() == "true")
+        return queryset

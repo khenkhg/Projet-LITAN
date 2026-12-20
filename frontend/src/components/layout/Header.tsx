@@ -17,7 +17,7 @@ const NAV_ITEMS = [
 ] as const
 
 export default function Header() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { user, isAuthenticated, isPending, logout, isLoggingOut } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -52,6 +52,23 @@ export default function Header() {
                 {t(key)}
               </NavLink>
             ))}
+            {/* Language switcher */}
+            <button
+              type="button"
+              aria-label={t('nav.languageLabel')}
+              onClick={() => i18n.changeLanguage('en')}
+              className="hidden sm:inline-flex items-center px-2.5 py-1 rounded text-xs font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors gap-1.5"
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              aria-label={t('nav.languageLabel')}
+              onClick={() => i18n.changeLanguage('fr')}
+              className="hidden sm:inline-flex items-center px-2.5 py-1 rounded text-xs font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors gap-1.5"
+            >
+              FR
+            </button>
           </nav>
 
           {/* Auth controls */}

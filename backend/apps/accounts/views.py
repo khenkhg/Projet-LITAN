@@ -2,9 +2,12 @@ from django.contrib.auth import logout
 from rest_framework.views import APIView
 from rest_framework.viewsets import ReadOnlyModelViewSet, ModelViewSet
 from rest_framework.response import Response
+from rest_framework import permissions
 from rest_framework.permissions import AllowAny
 from .models import User, MemberProfile, AccountStatus
 from .permissions import IsApprovedMember
+from rest_framework import status
+from .serializers import UserSerializer, MemberProfileSerializer
 
 
 class CurrentUserView(APIView):
@@ -82,22 +85,57 @@ class MemberAreaCheckView(APIView):
 
 class UserViewSet(ReadOnlyModelViewSet):
     queryset = User.objects.filter(status=AccountStatus.APPROVED)
+    serializer_class = UserSerializer
+    permission_classes = [permissions.AllowAny]
 
 
 class MemberProfileViewSet(ModelViewSet):
     queryset = MemberProfile.objects.filter(user__status=AccountStatus.APPROVED)
+    serializer_class = MemberProfileSerializer
 
 
 class PendingAccountsView(APIView):
     def get(self, request):
-        return Response([])
+        pending = User.objects.filter(status=AccountStatus.PENDING)
+        data = [
+            {
+                "id": u.id,
+                "email": u.email,
+                "first_name": u.first_name,
+                "last_name": u.last_name,
+                "status": u.status,
+                "is_approved": u.is_approved,
+            }
+            for u in pending
+        ]
+        return Response(data)
 
 
 class ApproveAccountView(APIView):
     def post(self, request, pk):
-        return Response({"detail": "Non implémenté."}, status=501)
+        try:
+            user = User.objects.get(pk=pk)
+            user.status = AccountStatus.APPROVED
+            user.is_approved = True
+            user.save()
+            return Response({"detail": "Compte approuvé avec succès."})
+        except User.DoesNotExist:
+            return Response(
+                {"detail": "Utilisateur introuvable."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
 
 
 class RejectAccountView(APIView):
     def post(self, request, pk):
-        return Response({"detail": "Non implémenté."}, status=501)
+        try:
+            user = User.objects.get(pk=pk)
+            user.status = AccountStatus.REJECTED
+            user.is_approved = False
+            user.save()
+            return Response({"detail": "Compte rejeté."})
+        except User.DoesNotExist:
+            return Response(
+                {"detail": "Utilisateur introuvable."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
