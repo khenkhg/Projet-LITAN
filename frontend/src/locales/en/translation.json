@@ -1,0 +1,130 @@
+{
+  "nav": {
+    "home": "Home",
+    "laboratory": "Laboratory",
+    "teams": "Teams",
+    "members": "Members",
+    "publications": "Publications",
+    "equipment": "Equipment",
+    "offers": "Offers",
+    "links": "Useful Links",
+    "contact": "Contact",
+    "myProfile": "My Profile",
+    "admin": "Administration",
+    "logout": "Log out",
+    "login": "Log in",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "footer": {
+    "rights": "© {{year}} LITAN Laboratory – ESTIN. All rights reserved.",
+    "address": "Higher School of Computer Science and Digital Technology, Béjaïa, Algeria"
+  },
+  "home": {
+    "title": "Welcome to LITAN Laboratory",
+    "subtitle": "Laboratory of Computer Science and Advanced Digital Technologies",
+    "latestNews": "Latest News",
+    "latestPublications": "Latest Publications",
+    "viewAll": "View all",
+    "learnMore": "Learn more"
+  },
+  "auth": {
+    "loginWithGoogle": "Sign in with Google (@estin.dz)",
+    "pendingTitle": "Account pending approval",
+    "pendingMessage": "Your account has been created and is pending validation by the director or site administrator. You will be notified by email as soon as your account is approved.",
+    "rejectedMessage": "Your access request has been rejected. Contact the administration for more information.",
+    "logoutSuccess": "You have been logged out.",
+    "pendingBadge": "Pending",
+    "approvedBadge": "Approved member"
+  },
+  "members": {
+    "title": "Members Directory",
+    "profile": "Profile",
+    "team": "Team",
+    "type": {
+      "permanent": "Permanent",
+      "associate": "Associate"
+    },
+    "researchDomains": "Research Domains",
+    "bio": "Biography",
+    "links": "Links",
+    "works": "Works",
+    "publications": "Publications",
+    "downloadCV": "Download CV (PDF)",
+    "editProfile": "Edit my profile",
+    "visibility": {
+      "public": "Public",
+      "internal": "Members",
+      "private": "Private"
+    }
+  },
+  "teams": {
+    "title": "Research Teams",
+    "researchAxes": "Research Axes",
+    "teamMembers": "Team Members",
+    "editTeam": "Edit team page"
+  },
+  "publications": {
+    "title": "Publications",
+    "type": {
+      "journal": "Journal article",
+      "conference": "Conference paper",
+      "book_chapter": "Book chapter",
+      "thesis": "Thesis / HDR",
+      "patent": "Patent",
+      "preprint": "Preprint",
+      "other": "Other"
+    },
+    "addPublication": "Add publication",
+    "importDOI": "Import via DOI",
+    "exportBibtex": "Export to BibTeX",
+    "filterByTeam": "Filter by team",
+    "filterByAuthor": "Filter by author",
+    "filterByYear": "Filter by year",
+    "filterByType": "Filter by type"
+  },
+  "equipment": {
+    "title": "Equipment & Platforms",
+    "specifications": "Specifications",
+    "location": "Location",
+    "bookingComingSoon": "Booking (coming soon)"
+  },
+  "offers": {
+    "title": "Academic Offers",
+    "type": {
+      "stage": "Internship",
+      "pfe": "Final Year Project (PFE)",
+      "these": "PhD Thesis",
+      "postdoc": "Postdoc"
+    },
+    "supervisor": "Supervisor",
+    "deadline": "Deadline",
+    "duration": "Duration",
+    "contactSupervisor": "Contact supervisor",
+    "expired": "Expired",
+    "noOffers": "No offers available at the moment."
+  },
+  "links": {
+    "title": "Useful Links",
+    "membersOnly": "Members only"
+  },
+  "contact": {
+    "title": "Contact",
+    "email": "Email",
+    "phone": "Phone",
+    "address": "Address"
+  },
+  "common": {
+    "loading": "Loading…",
+    "error": "An error occurred.",
+    "notFound": "Page not found.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "back": "Back",
+    "search": "Search",
+    "noResults": "No results found."
+  }
+}
