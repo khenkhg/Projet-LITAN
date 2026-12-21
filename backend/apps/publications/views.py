@@ -4,6 +4,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework import permissions
+from apps.accounts.permissions import IsApprovedMember
 from .models import Publication, PublicationAuthor
 from .serializers import PublicationSerializer
 
@@ -150,6 +151,8 @@ class DOIImportView(APIView):
     POST /api/publications/doi-import/
     Accepts JSON: {"dois": ["10.1234/...", "10.5678/..."]}
     """
+    permission_classes = [IsApprovedMember]
+
     def post(self, request):
         do = request.data.get("dois", [])
         if not isinstance(do, list) or not do:
