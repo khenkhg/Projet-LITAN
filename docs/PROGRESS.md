@@ -1,7 +1,7 @@
 # LITAN Website — Relay Progress Log (`docs/PROGRESS.md`)
 
 **Branch:** `Dina` (Turn 5 of 6)
-**Current status:** Batch 1, Batch 2 & Batch 3 COMPLETE (pending commit once frontend build passes). Ready to start **Batch 4**.
+**Current status:** Batch 1, Batch 2 & Batch 3 COMPLETE and verified (48 backend tests passed, frontend build passed). Starting **Batch 4** one sub-step at a time.
 
 ---
 
@@ -40,7 +40,9 @@
   - Aligned hooks: `useMembers.ts` (now fetches `/auth/profiles/`), `useTeams.ts` (`leader` object), `usePublications.ts` (`authors`, `team_details`), `useOffers.ts` (`supervisor: number | null`, `supervisor_name`, `team_name`, fixed `updateOffer` TS signature), `useEquipment.ts` (fixed `specifications` type & `updateEquipment` TS signature).
   - Updated pages: `HomePage.tsx` (fetches latest 3 news & 5 publications, uses `<Link>`), `NewsPage.tsx` *(new)* + `/actualites` route in `App.tsx`, `LaboratoryPage.tsx` (fetches `/lab-settings/`), `ContactPage.tsx` (fetches `/lab-settings/`), `MembersPage.tsx` (uses `MemberProfile`, gracefully omits hidden fields), `TeamsPage.tsx` (shows leader, axes), `PublicationsPage.tsx` (shows authors, teams, translated type, BibTeX download links), `OffersPage.tsx` (translated type, `mailto:` contact link), `EquipmentPage.tsx` (renders specifications dict).
   - Updated layout & i18n: `Header.tsx`, `Footer.tsx` (dynamic lab name/address/email), `locales/fr/translation.json` & `locales/en/translation.json` (added missing keys, no hard-coded text).
+  - Final Batch 3 cleanup: `useUsefulLinks.ts` aligned with real serializer fields (`category`, `description`, `order`, removed bogus `created_at`, changed `retry: true` → `retry: 1`), `LinksPage.tsx` (removed duplicate error block, added loading/error guards, rendered `category` & `is_internal` badge), `Header.tsx` (added `/actualites` to `NAV_ITEMS`, `whitespace-nowrap`, and mobile FR/EN language switcher).
 - Added 4 tests: `lab_settings/tests/test_lab_settings.py`, `teams` safe leader/unapproved leader tests, `publications` authors/teams test.
+- Verified all 9 public API endpoints return HTTP 200 JSON (`/api/lab-settings/`, `/api/teams/`, `/api/auth/profiles/`, `/api/news/`, `/api/publications/`, `/api/equipment/`, `/api/offers/`, `/api/useful-links/`, `/api/auth/me/`).
 
 ---
 
@@ -53,12 +55,16 @@
 - **`frontend/src/hooks/useOffers.ts` & `useEquipment.ts`**: Fixed broken TypeScript mutation signatures.
 - **`frontend/src/pages/PublicationsPage.tsx` & `OffersPage.tsx`**: Fixed `t('publications.type')` / `t('offers.type')` (were objects, not strings) by adding `typeLabel` keys and looking up `t('...type.<value>')`.
 - **`frontend/src/components/layout/Header.tsx` & `Footer.tsx`**: Replaced hard-coded strings (`"Laboratoire LITAN"`, `"Navigation principale"`, `"Navigation rapide"`, `"ESTIN, Béjaïa..."`) with translation keys.
+- **`frontend/src/hooks/useUsefulLinks.ts`**: Aligned `UsefulLink` interface with `UsefulLinkSerializer` (`category`, `description`, `order`; removed non-existent `created_at`) and changed `retry: true` to `retry: 1`.
+- **`frontend/src/pages/LinksPage.tsx`**: Removed duplicate error message, guarded empty/list states with `!isLoading && !error`, displayed `category` and `is_internal` badges.
+- **`frontend/src/components/layout/Header.tsx`**: Added `/actualites` to `NAV_ITEMS`, `whitespace-nowrap` on nav links, and FR/EN switcher inside mobile menu.
 
 ---
 
 ## 3. Tests & Build
 - **Backend tests** (`docker compose exec -T backend pytest --reuse-db`): **48 passed, 0 failed** (8 warnings).
-- **Frontend build** (`docker compose build frontend`): **Pending check for Batch 3**.
+- **Frontend build** (`docker compose build frontend`): **Passed** (`tsc && vite build`, exit code 0).
+- **Public API smoke check**: 9/9 public endpoints returned HTTP 200 JSON.
 
 ---
 

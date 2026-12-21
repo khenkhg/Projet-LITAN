@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { key: 'nav.laboratory', path: '/laboratoire' },
   { key: 'nav.teams', path: '/equipes' },
   { key: 'nav.members', path: '/membres' },
+  { key: 'nav.news', path: '/actualites' },
   { key: 'nav.publications', path: '/publications' },
   { key: 'nav.equipment', path: '/equipements' },
   { key: 'nav.offers', path: '/offres' },
@@ -22,7 +23,7 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `px-3 py-2 rounded text-sm font-medium transition-colors ${
+    `px-2.5 py-2 rounded text-sm font-medium whitespace-nowrap transition-colors ${
       isActive
         ? 'bg-primary-700 text-white'
         : 'text-gray-700 hover:bg-primary-50 hover:text-primary-700'
@@ -147,6 +148,32 @@ export default function Header() {
                 {t(key)}
               </NavLink>
             ))}
+            <div className="flex items-center gap-2 px-3 pt-2 border-t border-gray-100 mt-2">
+              <button
+                type="button"
+                aria-label={t('nav.languageLabel')}
+                onClick={() => i18n.changeLanguage('fr')}
+                className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+                  i18n.language.startsWith('fr')
+                    ? 'bg-primary-700 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                FR
+              </button>
+              <button
+                type="button"
+                aria-label={t('nav.languageLabel')}
+                onClick={() => i18n.changeLanguage('en')}
+                className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+                  i18n.language.startsWith('en')
+                    ? 'bg-primary-700 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                EN
+              </button>
+            </div>
             <div className="pt-3 border-t border-gray-100 mt-2">
               {isAuthenticated ? (
                 <div className="flex flex-col gap-2">
