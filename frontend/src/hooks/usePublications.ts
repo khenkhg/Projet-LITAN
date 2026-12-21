@@ -9,9 +9,16 @@ export interface PublicationAuthor {
     id: number
     first_name: string
     last_name: string
-    email: string
-    slug: string
+    full_name: string
+    slug: string | null
   } | null
+}
+
+export interface PublicationTeam {
+  id: number
+  name: string
+  slug: string
+  acronym: string
 }
 
 export interface Publication {
@@ -26,6 +33,8 @@ export interface Publication {
   doi: string | null
   url: string | null
   authors: PublicationAuthor[]
+  teams: number[]
+  team_details: PublicationTeam[]
   publication_type: string
   created_at: string
 }
@@ -37,14 +46,9 @@ export function usePublications() {
       const response = await api.get('/publications/')
       return response.data.results
     },
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    retry: true,
+    staleTime: 1000 * 60 * 5,
+    retry: 1,
   })
 
-  return {
-    publications,
-    isLoading,
-    error,
-    isFetching,
-  }
+  return { publications, isLoading, error, isFetching }
 }

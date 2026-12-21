@@ -1,66 +1,79 @@
 # LITAN Website — Relay Progress Log (`docs/PROGRESS.md`)
 
 **Branch:** `Dina` (Turn 5 of 6)
-**Current status:** Batch 1 & Batch 2 COMPLETE & committed. Ready to start **Batch 3**.
+**Current status:** Batch 1, Batch 2 & Batch 3 COMPLETE (pending commit once frontend build passes). Ready to start **Batch 4**.
 
 ---
 
 ## 1. Done
 
 ### Batch 1 — Security & Privacy
-- `backend/config/settings.py`: Changed DRF `DEFAULT_PERMISSION_CLASSES` from `IsAuthenticated` to `apps.accounts.permissions.IsApprovedMember`.
-- `backend/apps/accounts/permissions.py`: Added `is_director_or_admin`, `is_approved_user`, and object-level `IsOwnerOrDirectorOrAdmin` (reusing existing `IsApprovedMember` and `IsDirectorOrAdmin`).
-- `backend/apps/accounts/validators.py` *(new)*: Added `validate_image_upload` (size vs `MAX_UPLOAD_IMAGE_MB`, allowlist `.jpg/.jpeg/.png/.webp`, Pillow verify) and `validate_file_upload` (size vs `MAX_UPLOAD_FILE_MB`, allowlist doc extensions).
-- `backend/apps/accounts/serializers.py`: `PublicUserSerializer`, `AdminUserSerializer`, and Law 18-07 per-field visibility filtering on `MemberProfileSerializer` + `validate_photo`.
-- `backend/apps/accounts/views.py`: Restricted `UserViewSet` & `MemberProfileViewSet`; protected `PendingAccountsView`, `ApproveAccountView`, `RejectAccountView` with `IsDirectorOrAdmin`; fixed read-only `user.is_approved` `AttributeError` (now updates `status`, `approved_by`, `approved_at`) + self-rejection guard.
-- `backend/apps/works/views.py`: Visibility-filtered reads (`APPROVED` members only) + `IsApprovedMember` / `IsOwnerOrDirectorOrAdmin` writes.
-- `backend/apps/offers/views.py`: Added `IsOfferOwnerOrTeamLeaderOrDirector` + blocked non-leader/non-director self-validation.
-- `backend/apps/publications/views.py`: Explicitly set `permission_classes = [IsApprovedMember]` on `DOIImportView`.
-- `backend/apps/news/serializers.py`: Added `validate_image` using `validate_image_upload`.
-- `backend/apps/accounts/tests/test_permissions_privacy.py` *(new)*: 21 tests for permissions, privacy, and upload validators.
+- `backend/config/settings.py`: Default DRF permission changed to `apps.accounts.permissions.IsApprovedMember`.
+- `backend/apps/accounts/permissions.py`: Added `is_director_or_admin`, `is_approved_user`, `IsOwnerOrDirectorOrAdmin`.
+- `backend/apps/accounts/validators.py` *(new)*: `validate_image_upload` & `validate_file_upload`.
+- `backend/apps/accounts/serializers.py`: `PublicUserSerializer`, `AdminUserSerializer`, Law 18-07 per-field visibility filtering on `MemberProfileSerializer`, `validate_photo`.
+- `backend/apps/accounts/views.py`: Restricted `UserViewSet` & `MemberProfileViewSet`; protected `Pending`/`Approve`/`RejectAccountView` with `IsDirectorOrAdmin`; fixed read-only `user.is_approved` `AttributeError` (now sets `status`, `approved_by`, `approved_at`) + self-rejection guard.
+- `backend/apps/works/views.py`: Visibility-filtered reads (`APPROVED` only) + owner/director writes.
+- `backend/apps/offers/views.py`: `IsOfferOwnerOrTeamLeaderOrDirector` + self-validation guard.
+- `backend/apps/publications/views.py`: Explicit `IsApprovedMember` on `DOIImportView`.
+- `backend/apps/news/serializers.py`: Added `validate_image`.
+- `backend/apps/accounts/tests/test_permissions_privacy.py` *(new)*: 21 tests.
 
 ### Batch 2 — Crashes & Wrong Behavior
-- `backend/apps/works/serializers.py`: Aligned `MemberWorkSerializer` with real `MemberWork` model fields (`id`, `member`, `category`, `title`, `description`, `role`, `status`, `start_date`, `end_date`, `institution_or_partner`, `include_in_cv`, `visibility`, `order`).
-- `backend/apps/publications/urls.py`: Moved `bibtex/`, `doi-import/`, and `<int:pk>/bibtex/` **before** `include(router.urls)` so DRF no longer swallows them as `<pk>` (404).
-- `backend/apps/publications/views.py`: Replaced broken `Publication.PublicationType` with imported `PublicationType`; made `BibtexExportView` & `BibtexListExportView` `AllowAny`; implemented `format_publication_bibtex` generating valid BibTeX with braces, safe citation keys, escaped values, proper venue fields, and optional `?download=1` `.bib` attachment.
-- `backend/apps/offers/views.py`: Filtered `OfferViewSet.get_queryset()` so visitors, pending, and rejected users see **only** `VALIDATED` offers with `deadline >= today` (ignoring `?status=` bypass attempts). Approved members also see their own offers; team leaders see their team's offers; directors/admins see all.
-- `backend/apps/teams/views.py`: Made `TeamSlugRedirectView` `AllowAny`, resolving old slugs via `TeamSlugRedirect` (falling back to current `Team.slug`) and returning HTTP 200 JSON `{old_slug, slug, name, redirected}`.
-- Removed empty tracked file `docker-compose` at repo root.
-- Added tests:
-  - `backend/apps/works/tests/test_works_api.py` (2 tests: visibility + CRUD with real fields)
-  - `backend/apps/publications/tests/test_publications_api.py` (4 tests: URL ordering, valid BibTeX, download mode, empty list)
-  - `backend/apps/offers/tests/test_offers_api.py` (4 tests: visitor/pending/owner/leader/director filtering + query bypass)
-  - `backend/apps/teams/tests/test_teams_api.py` (3 tests: redirect model, current slug, 404)
+- `backend/apps/works/serializers.py`: Aligned `MemberWorkSerializer` with real model fields.
+- `backend/apps/publications/urls.py` & `backend/apps/teams/urls.py`: Moved custom paths before `include(router.urls)`.
+- `backend/apps/publications/views.py`: Fixed `PublicationType` import, `AllowAny` BibTeX export, valid BibTeX formatting + `?download=1`.
+- `backend/apps/offers/views.py`: Public/pending/rejected viewers only see `VALIDATED` offers with `deadline >= today`.
+- `backend/apps/teams/views.py`: `TeamSlugRedirectView` is now `AllowAny` and resolves via `TeamSlugRedirect` (HTTP 200 JSON).
+- Deleted empty root `docker-compose` file.
+- Added 13 tests across `works`, `publications`, `offers`, `teams`.
+
+### Batch 3 — Frontend / Backend Alignment & i18n
+- **Backend serializer alignment:**
+  - `backend/apps/lab_settings/views.py`: Now returns `contact_email`, `contact_phone`, `address`, `map_embed_url` alongside `name` and `presentation`.
+  - `backend/apps/teams/serializers.py`: `leader` serialized as safe public object `{id, first_name, last_name, full_name, slug}` (never `email`; `null` if leader is not `APPROVED`).
+  - `backend/apps/accounts/serializers.py`: Added read-only `teams` summary list on `MemberProfileSerializer`.
+  - `backend/apps/publications/serializers.py` & `views.py`: Added nested read-only `authors` (with safe public `member` summary, `null` if unapproved) and `team_details`, with `prefetch_related`.
+  - `backend/apps/offers/serializers.py`: Added read-only `supervisor_name` (only for `APPROVED` users) and `team_name`.
+- **Frontend hooks & pages:**
+  - New hooks: `useNews.ts`, `useLabSettings.ts`.
+  - Aligned hooks: `useMembers.ts` (now fetches `/auth/profiles/`), `useTeams.ts` (`leader` object), `usePublications.ts` (`authors`, `team_details`), `useOffers.ts` (`supervisor: number | null`, `supervisor_name`, `team_name`, fixed `updateOffer` TS signature), `useEquipment.ts` (fixed `specifications` type & `updateEquipment` TS signature).
+  - Updated pages: `HomePage.tsx` (fetches latest 3 news & 5 publications, uses `<Link>`), `NewsPage.tsx` *(new)* + `/actualites` route in `App.tsx`, `LaboratoryPage.tsx` (fetches `/lab-settings/`), `ContactPage.tsx` (fetches `/lab-settings/`), `MembersPage.tsx` (uses `MemberProfile`, gracefully omits hidden fields), `TeamsPage.tsx` (shows leader, axes), `PublicationsPage.tsx` (shows authors, teams, translated type, BibTeX download links), `OffersPage.tsx` (translated type, `mailto:` contact link), `EquipmentPage.tsx` (renders specifications dict).
+  - Updated layout & i18n: `Header.tsx`, `Footer.tsx` (dynamic lab name/address/email), `locales/fr/translation.json` & `locales/en/translation.json` (added missing keys, no hard-coded text).
+- Added 4 tests: `lab_settings/tests/test_lab_settings.py`, `teams` safe leader/unapproved leader tests, `publications` authors/teams test.
 
 ---
 
 ## 2. Extra Fixes (beyond original work list)
-- **CRITICAL — `backend/apps/publications/serializers.py`**: Removed `depth = 1` and set `created_by = PrimaryKeyRelatedField(read_only=True)` (previously leaked full `User` model including `password` hash and `email` to visitors).
-- **`backend/apps/teams/urls.py`**: Moved `slug/<slug:old_slug>/` before `include(router.urls)` to prevent future route shadowing.
-- **`backend/apps/offers/views.py`**: Self-validation guard + hiding unvalidated offers with `404` on detail views for non-owners.
-- **`backend/apps/accounts/views.py`**: Self-rejection safeguard (400) in `RejectAccountView`.
-- **`backend/apps/publications/views.py`**: Added `?download=1` support on BibTeX endpoints for direct `.bib` file download.
+- **CRITICAL — `backend/apps/publications/serializers.py`**: Removed `depth = 1` (leaked `User.password` hash and `email` to visitors).
+- **`backend/apps/teams/urls.py`**: Reordered `slug/<slug:old_slug>/` before `include(router.urls)`.
+- **`backend/apps/offers/views.py`**: Self-validation guard + hiding unvalidated offers with `404`.
+- **`backend/apps/accounts/views.py`**: Self-rejection safeguard (400).
+- **`backend/apps/publications/views.py`**: Added `?download=1` `.bib` attachment download on BibTeX endpoints.
+- **`frontend/src/hooks/useOffers.ts` & `useEquipment.ts`**: Fixed broken TypeScript mutation signatures.
+- **`frontend/src/pages/PublicationsPage.tsx` & `OffersPage.tsx`**: Fixed `t('publications.type')` / `t('offers.type')` (were objects, not strings) by adding `typeLabel` keys and looking up `t('...type.<value>')`.
+- **`frontend/src/components/layout/Header.tsx` & `Footer.tsx`**: Replaced hard-coded strings (`"Laboratoire LITAN"`, `"Navigation principale"`, `"Navigation rapide"`, `"ESTIN, Béjaïa..."`) with translation keys.
 
 ---
 
 ## 3. Tests & Build
-- **Backend tests** (`docker compose exec -T backend pytest --reuse-db`): **44 passed, 0 failed** (8 warnings).
-- **Frontend build** (`docker compose build frontend`): **SUCCESS** (`projet-litan-frontend Built`).
+- **Backend tests** (`docker compose exec -T backend pytest --reuse-db`): **48 passed, 0 failed** (8 warnings).
+- **Frontend build** (`docker compose build frontend`): **Pending check for Batch 3**.
 
 ---
 
 ## 4. Not Done Yet
-- **Batch 3 — Frontend/backend alignment:** `MembersPage`/`useMembers`, `useTeams` (leader object), `PublicationsPage`/`usePublications` (authors/teams), `LabSettingsView` contact fields, `LaboratoryPage`, `HomePage` + `/actualites` route, `ContactPage`, `useOffers`/`useEquipment` TS fixes, i18n keys.
-- **Batch 4 — Missing essentials:** Profile editing + visibility UI, publication CRUD/filters/nested authors & teams, real Crossref DOI import, offer validation workflow, WeasyPrint French CV PDF, equipment photos & detail page, internal useful links.
-- **Batch 5 — Oversight, accessibility, docs, demo data:** Director approval UI, a11y/mobile pass, `README.md`, `seed_demo_data` command, final report.
+- **Batch 4 — Missing essentials:** Profile editing + visibility UI, publication manual add/edit + filters (team, author, year, type), real Crossref DOI import, offer validation workflow, WeasyPrint French CV PDF, equipment photos & detail page, internal useful links for approved members.
+- **Batch 5 — Oversight, accessibility, docs, demo data:** Director approval UI, a11y/mobile pass, `README.md`, `seed_demo_data` management command, final report.
 
 ---
 
 ## 5. Known Bugs / Decisions (for "note de choix")
-- **Upload validators in serializers (not models):** Enforces rules on every API upload without generating DB migrations.
+- **Upload validators in serializers (not models):** No DB migrations needed.
 - **Disallowed profile fields omitted (not `null`):** Strict Law 18-07 compliance.
 - **Pending/rejected authenticated users treated as visitors:** Never receive `internal` data.
-- **`TeamSlugRedirectView` returns HTTP 200 JSON:** Matches docstring contract so the React SPA reads `{slug, redirected}` and navigates cleanly without Axios chasing a 302.
-- **`BibtexListExportView` empty returns 200 `{"bibtex": ""}`:** Cleaner than 404 for bulk exports.
-- **Known issue (not changed yet):** `settings.py` has `SOCIALACCOUNT_LOGIN_ON_GET = True` (consider POST + CSRF form before production).
+- **`TeamSlugRedirectView` returns HTTP 200 JSON:** Matches docstring contract for SPA routing.
+- **`BibtexListExportView` empty returns 200 `{"bibtex": ""}`.**
+- **`Leader` / `author.member` / `supervisor_name` omit `email` and hide non-`APPROVED` users.**
+- **Known issue (not changed yet):** `settings.py` has `SOCIALACCOUNT_LOGIN_ON_GET = True`.
 - **Existing `test_litan` DB:** Run pytest with `--reuse-db`.

@@ -7,12 +7,14 @@ export interface Equipment {
   slug: string
   category: string
   description: string
-  specifications: string
+  specifications: Record<string, string | number>
   location: string
-  booking_url: string
+  booking_url: string | null
   is_operational: boolean
   created_at: string
 }
+
+export type EquipmentPayload = Partial<Omit<Equipment, 'id' | 'slug' | 'created_at'>>
 
 export function useEquipment() {
   const queryClient = useQueryClient()
@@ -23,33 +25,29 @@ export function useEquipment() {
       const response = await api.get('/equipment/')
       return response.data.results
     },
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    retry: true,
+    staleTime: 1000 * 60 * 5,
+    retry: 1,
   })
 
   const addEquipmentMutation = useMutation({
-    mutationFn: async (newEquipment: Omit<Equipment, 'id' | 'created_at'>) => {
+    mutationFn: async (newEquipment: EquipmentPayload) => {
       const response = await api.post<Equipment>('/equipment/', newEquipment)
       return response.data
     },
     onSuccess: (data) => {
-      queryClient.setQueryData<Equipment[]>(['equipment'], (old) => [
-        ...(old || []),
-        data,
-      ])
+      queryClient.setQueryData<Equipment[]>(['equipment'], (old) => [...(old || []), data])
     },
   })
 
   const updateEquipmentMutation = useMutation({
-    mutationFn: async ({ id, ...updatedEquipment }: { id: number; updatedEquipment: Omit<Equipment, 'id'> }) => {
-      const response = await api.patch<Equipment>(`/equipment/${id}/`, updatedEquipment)
+    mutationFn: async ({ id, data }: { id: number; data: EquipmentPayload }) => {
+      const response = await api.patch<Equipment>(`/equipment/${id}/`, data)
       return response.data
     },
-    onSuccess: (data) => {
-      queryClient.setQueryData<Equipment[]>(['equipment'], (old) => {
-        if (!old) return []
-        return old.map(item => item.id === data.id ? data : item)
-      })
+    onSuccess: (updated) => {
+      queryClient.setQueryData<Equipment[]>(['equipment'], (old) =>
+        (old || []).map((item) => (item.id === updated.id ? updated : item))
+      )
     },
   })
 
@@ -57,11 +55,10 @@ export function useEquipment() {
     mutationFn: async (id: number) => {
       await api.delete(`/equipment/${id}/`)
     },
-    onSuccess: (_, variables) => {
-      queryClient.setQueryData<Equipment[]>(['equipment'], (old) => {
-        if (!old) return []
-        return old.filter(item => item.id !== variables)
-      })
+    onSuccess: (_, id) => {
+      queryClient.setQueryData<Equipment[]>(['equipment'], (old) =>
+        (old || []).filter((item) => item.id !== id)
+      )
     },
   })
 

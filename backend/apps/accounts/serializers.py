@@ -94,6 +94,7 @@ class MemberProfileSerializer(serializers.ModelSerializer):
     """
 
     user = PublicUserSerializer(read_only=True)
+    teams = serializers.SerializerMethodField()
 
     # Maps each visibility control field to the profile fields it governs
     VISIBILITY_GROUPS = {
@@ -117,6 +118,7 @@ class MemberProfileSerializer(serializers.ModelSerializer):
         fields = [
             "user",
             "slug",
+            "teams",
             "photo",
             "photo_visibility",
             "bio",
@@ -136,7 +138,20 @@ class MemberProfileSerializer(serializers.ModelSerializer):
             "website_url",
             "links_visibility",
         ]
-        read_only_fields = ["user", "slug"]
+        read_only_fields = ["user", "slug", "teams"]
+
+    def get_teams(self, obj):
+        memberships = obj.user.team_memberships.filter(is_active=True).select_related("team")
+        return [
+            {
+                "id": m.team.id,
+                "name": m.team.name,
+                "slug": m.team.slug,
+                "acronym": m.team.acronym,
+                "role_in_team": m.role_in_team,
+            }
+            for m in memberships
+        ]
 
     def validate_photo(self, value):
         return validate_image_upload(value)

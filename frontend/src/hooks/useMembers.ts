@@ -1,36 +1,49 @@
 import { useQuery } from '@tanstack/react-query'
 import api from '@/services/api'
 
-export interface Member {
+export interface PublicMemberUser {
   id: number
-  email: string
   first_name: string
   last_name: string
-  status: string
-  is_approved: boolean
-  member_type: string | null
-  is_director: boolean
-  is_site_admin: boolean
+  full_name: string
+  member_type: 'permanent' | 'associate' | null
+}
+
+export interface MemberTeamSummary {
+  id: number
+  name: string
+  slug: string
+  acronym: string
+  role_in_team: string
+}
+
+export interface MemberProfile {
+  user: PublicMemberUser
+  slug: string
+  teams: MemberTeamSummary[]
+  photo?: string | null
   bio?: string
-  research_areas?: string
-  team?: { name: string } | null
+  contact_email?: string
+  phone?: string
+  office_location?: string
+  research_domains?: string
+  orcid_id?: string
+  google_scholar_url?: string
+  researchgate_url?: string
+  linkedin_url?: string
+  website_url?: string
 }
 
 export function useMembers() {
-  const { data: members, isLoading, error, isFetching } = useQuery<Member[]>({
+  const { data: members, isLoading, error, isFetching } = useQuery<MemberProfile[]>({
     queryKey: ['members'],
     queryFn: async () => {
-      const response = await api.get('/auth/users/')
+      const response = await api.get('/auth/profiles/')
       return response.data.results
     },
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    retry: true,
+    staleTime: 1000 * 60 * 5,
+    retry: 1,
   })
 
-  return {
-    members,
-    isLoading,
-    error,
-    isFetching,
-  }
+  return { members, isLoading, error, isFetching }
 }

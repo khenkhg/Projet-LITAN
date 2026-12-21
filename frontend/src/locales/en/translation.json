@@ -1,9 +1,14 @@
 {
   "nav": {
+    "brand": "LITAN Laboratory",
+    "mainNavigation": "Main navigation",
+    "mobileNavigation": "Mobile navigation",
+    "languageLabel": "Change language",
     "home": "Home",
     "laboratory": "Laboratory",
     "teams": "Teams",
     "members": "Members",
+    "news": "News",
     "publications": "Publications",
     "equipment": "Equipment",
     "offers": "Offers",
@@ -17,6 +22,8 @@
     "closeMenu": "Close menu"
   },
   "footer": {
+    "quickLinks": "Quick Links",
+    "shortAddress": "ESTIN, Béjaïa 06000, Algeria",
     "rights": "© {{year}} LITAN Laboratory – ESTIN. All rights reserved.",
     "address": "Higher School of Computer Science and Digital Technology, Béjaïa, Algeria"
   },
@@ -27,6 +34,15 @@
     "latestPublications": "Latest Publications",
     "viewAll": "View all",
     "learnMore": "Learn more"
+  },
+  "laboratory": {
+    "title": "About the Laboratory",
+    "noPresentation": "The laboratory presentation will be available soon."
+  },
+  "news": {
+    "title": "Laboratory News",
+    "publishedOn": "Published on",
+    "noNews": "No news published yet."
   },
   "auth": {
     "loginWithGoogle": "Sign in with Google (@estin.dz)",
@@ -41,6 +57,7 @@
     "title": "Members Directory",
     "profile": "Profile",
     "team": "Team",
+    "typeLabel": "Status",
     "type": {
       "permanent": "Permanent",
       "associate": "Associate"
@@ -60,12 +77,20 @@
   },
   "teams": {
     "title": "Research Teams",
+    "leader": "Team leader",
     "researchAxes": "Research Axes",
     "teamMembers": "Team Members",
     "editTeam": "Edit team page"
   },
   "publications": {
     "title": "Publications",
+    "typeLabel": "Type",
+    "year": "Year",
+    "venue": "Journal / Conference",
+    "doi": "DOI",
+    "url": "Link",
+    "authors": "Authors",
+    "teams": "Teams",
     "type": {
       "journal": "Journal article",
       "conference": "Conference paper",
@@ -85,12 +110,15 @@
   },
   "equipment": {
     "title": "Equipment & Platforms",
+    "category": "Category",
     "specifications": "Specifications",
     "location": "Location",
     "bookingComingSoon": "Booking (coming soon)"
   },
   "offers": {
     "title": "Academic Offers",
+    "typeLabel": "Type",
+    "team": "Team",
     "type": {
       "stage": "Internship",
       "pfe": "Final Year Project (PFE)",
@@ -106,13 +134,16 @@
   },
   "links": {
     "title": "Useful Links",
+    "category": "Category",
     "membersOnly": "Members only"
   },
   "contact": {
     "title": "Contact",
+    "description": "For any inquiries, please feel free to contact the laboratory.",
     "email": "Email",
     "phone": "Phone",
-    "address": "Address"
+    "address": "Address",
+    "mapTitle": "Laboratory location"
   },
   "common": {
     "loading": "Loading…",

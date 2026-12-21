@@ -38,13 +38,13 @@ export default function Header() {
               <span className="text-white font-bold text-sm">L</span>
             </div>
             <span className="font-semibold text-gray-900 hidden sm:block">
-              Laboratoire LITAN
+              {t('nav.brand')}
             </span>
           </Link>
 
           {/* Desktop navigation */}
           <nav
-            aria-label="Navigation principale"
+            aria-label={t('nav.mainNavigation')}
             className="hidden lg:flex items-center gap-1 overflow-x-auto"
           >
             {NAV_ITEMS.map(({ key, path }) => (
@@ -132,7 +132,7 @@ export default function Header() {
       {mobileOpen && (
         <nav
           id="mobile-menu"
-          aria-label="Navigation mobile"
+          aria-label={t('nav.mobileNavigation')}
           className="lg:hidden border-t border-gray-200 bg-white"
         >
           <div className="px-4 py-3 flex flex-col gap-1">

@@ -71,3 +71,18 @@ class TestPublicationsRoutesAndBibtex:
         res = api_client.get(reverse("publication-bibtex-list"))
         assert res.status_code == 200
         assert res.data["bibtex"] == ""
+
+    def test_publication_serializer_includes_safe_authors_and_teams(self, api_client, sample_publication):
+        from apps.teams.models import Team
+
+        t = Team.objects.create(name="Edge AI", slug="edge-ai", acronym="EAI")
+        sample_publication.teams.add(t)
+
+        res = api_client.get(reverse("publication-detail", args=[sample_publication.id]))
+        assert res.status_code == 200
+        assert len(res.data["authors"]) == 2
+        assert res.data["authors"][0]["author_name"] == "Benali, Amine"
+        assert res.data["authors"][0]["member"]["full_name"] == "Amine Benali"
+        assert "email" not in res.data["authors"][0]["member"]
+        assert res.data["authors"][1]["member"] is None
+        assert res.data["team_details"][0]["acronym"] == "EAI"

@@ -88,7 +88,11 @@ def format_publication_bibtex(publication: Publication) -> str:
 
 
 class PublicationViewSet(ReadOnlyModelViewSet):
-    queryset = Publication.objects.all().order_by("-year", "title")
+    queryset = (
+        Publication.objects.prefetch_related("authors__member__profile", "teams")
+        .all()
+        .order_by("-year", "title")
+    )
     serializer_class = PublicationSerializer
     permission_classes = [permissions.AllowAny]
 

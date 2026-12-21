@@ -1,9 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { useLabSettings } from '@/hooks/useLabSettings'
 
 export default function Footer() {
   const { t } = useTranslation()
+  const { settings } = useLabSettings()
   const year = new Date().getFullYear()
+  const contactEmail = settings?.contact_email || 'litan@estin.dz'
 
   return (
     <footer className="bg-gray-900 text-gray-300 mt-auto">
@@ -15,7 +18,7 @@ export default function Footer() {
               <div className="w-8 h-8 bg-primary-500 rounded flex items-center justify-center">
                 <span className="text-white font-bold text-sm">L</span>
               </div>
-              <span className="text-white font-semibold">Laboratoire LITAN</span>
+              <span className="text-white font-semibold">{settings?.name || t('nav.brand')}</span>
             </div>
             <p className="text-sm">{t('footer.address')}</p>
           </div>
@@ -23,12 +26,13 @@ export default function Footer() {
           {/* Quick links */}
           <div>
             <h3 className="text-white font-medium mb-3 text-sm uppercase tracking-wider">
-              Navigation rapide
+              {t('footer.quickLinks')}
             </h3>
             <ul className="space-y-1 text-sm">
               {[
                 { label: t('nav.laboratory'), path: '/laboratoire' },
                 { label: t('nav.teams'), path: '/equipes' },
+                { label: t('nav.news'), path: '/actualites' },
                 { label: t('nav.publications'), path: '/publications' },
                 { label: t('nav.offers'), path: '/offres' },
                 { label: t('nav.contact'), path: '/contact' },
@@ -48,10 +52,10 @@ export default function Footer() {
               {t('contact.title')}
             </h3>
             <address className="not-italic text-sm space-y-1">
-              <p>ESTIN, Béjaïa 06000, Algérie</p>
+              <p>{settings?.address || t('footer.shortAddress')}</p>
               <p>
-                <a href="mailto:litan@estin.dz" className="hover:text-white transition-colors">
-                  litan@estin.dz
+                <a href={`mailto:${contactEmail}`} className="hover:text-white transition-colors">
+                  {contactEmail}
                 </a>
               </p>
             </address>

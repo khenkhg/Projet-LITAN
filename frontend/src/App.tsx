@@ -4,6 +4,7 @@ import HomePage from '@/pages/HomePage'
 import LaboratoryPage from '@/pages/LaboratoryPage'
 import TeamsPage from '@/pages/TeamsPage'
 import MembersPage from '@/pages/MembersPage'
+import NewsPage from '@/pages/NewsPage'
 import PublicationsPage from '@/pages/PublicationsPage'
 import EquipmentPage from '@/pages/EquipmentPage'
 import OffersPage from '@/pages/OffersPage'
@@ -20,6 +21,7 @@ export default function App() {
         <Route path="/laboratoire" element={<LaboratoryPage />} />
         <Route path="/equipes" element={<TeamsPage />} />
         <Route path="/membres" element={<MembersPage />} />
+        <Route path="/actualites" element={<NewsPage />} />
         <Route path="/publications" element={<PublicationsPage />} />
         <Route path="/equipements" element={<EquipmentPage />} />
         <Route path="/offres" element={<OffersPage />} />

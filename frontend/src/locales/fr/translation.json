@@ -1,9 +1,14 @@
 {
   "nav": {
+    "brand": "Laboratoire LITAN",
+    "mainNavigation": "Navigation principale",
+    "mobileNavigation": "Navigation mobile",
+    "languageLabel": "Changer la langue",
     "home": "Accueil",
     "laboratory": "Laboratoire",
     "teams": "Équipes",
     "members": "Membres",
+    "news": "Actualités",
     "publications": "Publications",
     "equipment": "Équipements",
     "offers": "Offres",
@@ -17,6 +22,8 @@
     "closeMenu": "Fermer le menu"
   },
   "footer": {
+    "quickLinks": "Navigation rapide",
+    "shortAddress": "ESTIN, Béjaïa 06000, Algérie",
     "rights": "© {{year}} Laboratoire LITAN – ESTIN. Tous droits réservés.",
     "address": "École Supérieure en Sciences et Technologie de l'Informatique et du Numérique, Béjaïa, Algérie"
   },
@@ -27,6 +34,15 @@
     "latestPublications": "Publications récentes",
     "viewAll": "Voir tout",
     "learnMore": "En savoir plus"
+  },
+  "laboratory": {
+    "title": "Présentation du laboratoire",
+    "noPresentation": "La présentation du laboratoire sera bientôt disponible."
+  },
+  "news": {
+    "title": "Actualités du laboratoire",
+    "publishedOn": "Publié le",
+    "noNews": "Aucune actualité publiée pour le moment."
   },
   "auth": {
     "loginWithGoogle": "Se connecter avec Google (@estin.dz)",
@@ -41,6 +57,7 @@
     "title": "Annuaire des membres",
     "profile": "Profil",
     "team": "Équipe",
+    "typeLabel": "Statut",
     "type": {
       "permanent": "Permanent",
       "associate": "Associé"
@@ -60,12 +77,20 @@
   },
   "teams": {
     "title": "Équipes de recherche",
+    "leader": "Responsable",
     "researchAxes": "Axes de recherche",
     "teamMembers": "Membres de l'équipe",
     "editTeam": "Modifier la page de l'équipe"
   },
   "publications": {
     "title": "Publications",
+    "typeLabel": "Type",
+    "year": "Année",
+    "venue": "Revue / Conférence",
+    "doi": "DOI",
+    "url": "Lien",
+    "authors": "Auteurs",
+    "teams": "Équipes",
     "type": {
       "journal": "Article de revue",
       "conference": "Communication de conférence",
@@ -85,12 +110,15 @@
   },
   "equipment": {
     "title": "Équipements et plateformes",
+    "category": "Catégorie",
     "specifications": "Caractéristiques",
     "location": "Localisation",
     "bookingComingSoon": "Réservation (bientôt disponible)"
   },
   "offers": {
     "title": "Offres académiques",
+    "typeLabel": "Type",
+    "team": "Équipe",
     "type": {
       "stage": "Stage",
       "pfe": "PFE",
@@ -106,13 +134,16 @@
   },
   "links": {
     "title": "Liens utiles",
+    "category": "Catégorie",
     "membersOnly": "Membres uniquement"
   },
   "contact": {
     "title": "Contact",
+    "description": "Pour toute demande d'information, n'hésitez pas à contacter le laboratoire.",
     "email": "E-mail",
     "phone": "Téléphone",
-    "address": "Adresse"
+    "address": "Adresse",
+    "mapTitle": "Localisation du laboratoire"
   },
   "common": {
     "loading": "Chargement…",
