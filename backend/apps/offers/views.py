@@ -1,4 +1,7 @@
+from django.db.models import Q
+from django.utils import timezone
 from rest_framework import viewsets, permissions
+
 from apps.accounts.permissions import (
     IsApprovedMember,
     is_approved_user,
@@ -31,6 +34,13 @@ class IsOfferOwnerOrTeamLeaderOrDirector(permissions.BasePermission):
 
 
 class OfferViewSet(viewsets.ModelViewSet):
+    """
+    Academic offers (stages, PFE, thèses, post-docs).
+    - Public/pending/rejected viewers see ONLY VALIDATED offers whose deadline >= today.
+    - Approved members also see their own offers and (if team leader) their team's offers.
+    - Directors / site admins see all offers.
+    """
+
     serializer_class = OfferSerializer
 
     def get_permissions(self):
@@ -41,11 +51,28 @@ class OfferViewSet(viewsets.ModelViewSet):
         return [IsApprovedMember(), IsOfferOwnerOrTeamLeaderOrDirector()]
 
     def get_queryset(self):
-        queryset = Offer.objects.select_related("team", "supervisor").all()
-        status_filter = self.request.query_params.get("status")
-        if status_filter:
-            queryset = queryset.filter(status=status_filter)
-        return queryset
+        user = self.request.user
+        today = timezone.localdate()
+        queryset = Offer.objects.select_related("team", "supervisor")
+        public_filter = Q(status=OfferStatus.VALIDATED, deadline__gte=today)
+
+        if is_director_or_admin(user):
+            status_filter = self.request.query_params.get("status")
+            if status_filter:
+                queryset = queryset.filter(status=status_filter)
+            return queryset
+
+        if is_approved_user(user):
+            visible = queryset.filter(
+                public_filter | Q(supervisor=user) | Q(team__leader=user)
+            ).distinct()
+            status_filter = self.request.query_params.get("status")
+            if status_filter:
+                visible = visible.filter(status=status_filter)
+            return visible
+
+        # Visitors, pending, and rejected users can NEVER bypass public filter
+        return queryset.filter(public_filter)
 
     def _can_validate_offer(self, user, team):
         if is_director_or_admin(user):

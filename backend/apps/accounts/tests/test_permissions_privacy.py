@@ -299,7 +299,7 @@ class TestObjectLevelPermissions:
         assert res.data["status"] == OfferStatus.PENDING_REVIEW
         assert res.data["supervisor"] == users["approved"].id
 
-        # Another non-leader approved member cannot edit/delete it
+        # Another non-leader approved member cannot see, edit, or delete it
         third = User.objects.create(
             email="charlie@estin.dz",
             username="charlie@estin.dz",
@@ -307,8 +307,8 @@ class TestObjectLevelPermissions:
         )
         detail_url = reverse("offer-detail", args=[offer_id])
         api_client.force_login(third)
-        assert api_client.patch(detail_url, {"title": "Hijacked"}, format="json").status_code == 403
-        assert api_client.delete(detail_url).status_code == 403
+        assert api_client.patch(detail_url, {"title": "Hijacked"}, format="json").status_code == 404
+        assert api_client.delete(detail_url).status_code == 404
 
         # Owner can edit, still cannot self-validate
         api_client.force_login(users["approved"])
@@ -325,6 +325,11 @@ class TestObjectLevelPermissions:
         res = api_client.patch(detail_url, {"status": OfferStatus.VALIDATED}, format="json")
         assert res.status_code == 200
         assert res.data["status"] == OfferStatus.VALIDATED
+
+        # Even after validation, another non-leader member is still denied (403) on edit/delete
+        api_client.force_login(third)
+        assert api_client.patch(detail_url, {"title": "Hijacked"}, format="json").status_code == 403
+        assert api_client.delete(detail_url).status_code == 403
 
     def test_member_work_write_permissions(self, api_client, users):
         work = MemberWork.objects.create(
@@ -353,17 +358,11 @@ class TestObjectLevelPermissions:
 
     def test_doi_import_requires_approved_member(self, api_client, users):
         url = reverse("publication-doi-import")
-        # Even if routed via publications/urls.py, test directly via view permission if needed
-        # (routing order is fixed in Batch 2)
-        from apps.publications.views import DOIImportView
-        from rest_framework.test import APIRequestFactory, force_authenticate
-
-        factory = APIRequestFactory()
         for user in (None, users["pending"], users["rejected"]):
-            req = factory.post("/api/publications/doi-import/", {"dois": ["10.1/test"]}, format="json")
+            api_client.logout()
             if user:
-                force_authenticate(req, user=user)
-            res = DOIImportView.as_view()(req)
+                api_client.force_login(user)
+            res = api_client.post(url, {"dois": ["10.1/test"]}, format="json")
             assert res.status_code == 403
 
     def test_publication_does_not_leak_user_secrets(self, api_client, users):
