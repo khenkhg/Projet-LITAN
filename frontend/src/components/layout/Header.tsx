@@ -19,8 +19,11 @@ const NAV_ITEMS = [
 
 export default function Header() {
   const { t, i18n } = useTranslation()
-  const { user, isAuthenticated, isPending, logout, isLoggingOut } = useAuth()
+  const { user, isAuthenticated, isPending, isApproved, isDirector, isSiteAdmin, logout, isLoggingOut } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const canManageAccounts = isAuthenticated && isApproved && (isDirector || isSiteAdmin)
+  const isEn = i18n.language.startsWith('en')
+  const isFr = !isEn
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `px-2.5 py-2 rounded text-sm font-medium whitespace-nowrap transition-colors ${
@@ -57,16 +60,26 @@ export default function Header() {
             <button
               type="button"
               aria-label={t('nav.languageLabel')}
+              aria-pressed={isEn}
               onClick={() => i18n.changeLanguage('en')}
-              className="hidden sm:inline-flex items-center px-2.5 py-1 rounded text-xs font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors gap-1.5"
+              className={`hidden sm:inline-flex items-center px-2.5 py-1 rounded text-xs font-medium transition-colors gap-1.5 ${
+                isEn
+                  ? 'bg-primary-700 text-white'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
             >
               EN
             </button>
             <button
               type="button"
               aria-label={t('nav.languageLabel')}
+              aria-pressed={isFr}
               onClick={() => i18n.changeLanguage('fr')}
-              className="hidden sm:inline-flex items-center px-2.5 py-1 rounded text-xs font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors gap-1.5"
+              className={`hidden sm:inline-flex items-center px-2.5 py-1 rounded text-xs font-medium transition-colors gap-1.5 ${
+                isFr
+                  ? 'bg-primary-700 text-white'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
             >
               FR
             </button>
@@ -81,16 +94,27 @@ export default function Header() {
                     to="/en-attente"
                     className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 hover:bg-yellow-200 transition-colors"
                   >
-                    ⏳ {t('auth.pendingBadge')}
+                    <span aria-hidden="true" className="mr-1">⏳</span>
+                    {t('auth.pendingBadge')}
                   </Link>
                 ) : (
-                  <Link
-                    to="/mon-profil"
-                    className="text-sm font-medium text-gray-700 hover:text-primary-700 truncate max-w-[150px]"
-                    title={t('nav.myProfile')}
-                  >
-                    {user.first_name || user.email}
-                  </Link>
+                  <>
+                    {canManageAccounts && (
+                      <Link
+                        to="/direction/comptes"
+                        className="px-2.5 py-1 rounded text-xs font-medium bg-primary-50 text-primary-700 hover:bg-primary-100 transition-colors whitespace-nowrap"
+                      >
+                        {t('nav.directorAccounts')}
+                      </Link>
+                    )}
+                    <Link
+                      to="/mon-profil"
+                      className="text-sm font-medium text-gray-700 hover:text-primary-700 truncate max-w-[150px]"
+                      title={t('nav.myProfile')}
+                    >
+                      {user.first_name || user.email}
+                    </Link>
+                  </>
                 )}
                 <button
                   type="button"
@@ -156,9 +180,10 @@ export default function Header() {
               <button
                 type="button"
                 aria-label={t('nav.languageLabel')}
+                aria-pressed={isFr}
                 onClick={() => i18n.changeLanguage('fr')}
                 className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
-                  i18n.language.startsWith('fr')
+                  isFr
                     ? 'bg-primary-700 text-white'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
@@ -168,9 +193,10 @@ export default function Header() {
               <button
                 type="button"
                 aria-label={t('nav.languageLabel')}
+                aria-pressed={isEn}
                 onClick={() => i18n.changeLanguage('en')}
                 className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
-                  i18n.language.startsWith('en')
+                  isEn
                     ? 'bg-primary-700 text-white'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
@@ -189,6 +215,15 @@ export default function Header() {
                       </span>
                     )}
                   </div>
+                  {!isPending && canManageAccounts && (
+                    <Link
+                      to="/direction/comptes"
+                      onClick={() => setMobileOpen(false)}
+                      className="px-3 py-2 text-sm text-primary-700 font-medium hover:bg-primary-50 rounded"
+                    >
+                      {t('nav.directorAccounts')}
+                    </Link>
+                  )}
                   {!isPending && (
                     <Link
                       to="/mon-profil"

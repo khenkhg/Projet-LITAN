@@ -1,7 +1,7 @@
 # LITAN Website — Relay Progress Log (`docs/PROGRESS.md`)
 
 **Branch:** `Dina` (Turn 5 of 6)
-**Current status:** Batch 1, 2, 3, 4.1, 4.2, 4.3, 4.4, 4.5 & 4.6 COMPLETE (full suite: **59 passed, 0 failed**; frontend Docker build OK). Next: **Batch 5** (director approval UI, accessibility/mobile pass, demo seed command, README/docs).
+**Current status:** Batch 1, 2, 3, 4.1–4.6 & 5 (director approval UI, a11y/mobile pass, demo seed command, README/docs) COMPLETE. Phase 1 ("essentiel") code complete pending final team confirmations & Phase 2/3 items.
 
 ---
 
@@ -93,6 +93,15 @@
 - `frontend/src/pages/EquipmentDetailPage.tsx` *(new)* & `frontend/src/App.tsx`: Added equipment detail page with photo gallery, description, category, location, status badge, specifications table, and booking placeholder.
 - `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `equipment.*` translation keys.
 
+### Batch 5 — Director Approval UI, Accessibility/Mobile Pass, Demo Seed & Docs
+- `frontend/src/hooks/useAdminAccounts.ts` *(new)* & `frontend/src/pages/DirectorAccountsPage.tsx` *(new)*: Director/admin UI (`/direction/comptes`) consuming `GET /api/auth/pending/`, `POST /api/auth/approve/<pk>/`, and `POST /api/auth/reject/<pk>/` with access guard, confirmation before rejection, and `role="status"`/`role="alert"` feedback.
+- `frontend/src/App.tsx` & `frontend/src/components/layout/Header.tsx`: Added `/direction/comptes` route and link (shown only to approved directors/site admins) in desktop auth controls and mobile drawer; added active-state styling and `aria-pressed` on desktop and mobile FR/EN buttons; added `aria-hidden="true"` on decorative hourglass icon.
+- `frontend/src/components/layout/AppShell.tsx`, `frontend/src/index.css`, `frontend/src/pages/MembersPage.tsx`, `frontend/src/pages/PendingApprovalPage.tsx`: Translated skip-to-content link, synced `<html lang>` with `i18n.language`, added `tabIndex={-1}` on `<main>`, added global `focus-visible` outline (`outline outline-2 outline-offset-2 outline-primary-600`), and marked decorative avatars/emojis `aria-hidden="true"`.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `nav.skipToContent`, `nav.directorAccounts`, and `director.*` translation keys.
+- `backend/apps/accounts/management/commands/seed_demo_data.py` *(new)*: Idempotent management command (no migration) creating lab settings, 2 teams, 2 publications with authors, 2 equipment items with placeholder PNG photos, 2 news items, 3 offers (validated, pending review, expired), 3 useful links (2 public, 1 internal), and 3 test accounts (`membre.demo@estin.dz`, `responsable.demo@estin.dz`, `directeur.demo@estin.dz`); refuses `DEBUG=False` without `--force`.
+- `backend/apps/accounts/tests/test_seed_demo_data.py` *(new)*: 2 tests checking `DEBUG=False` refusal and idempotent execution creating all expected records and 3 accounts.
+- `README.md`: Removed unverified `Nâama` reference (kept only `LITAN` per `cahier_des_charges.pdf`), switched to `docker compose` v2, documented `seed_demo_data`, `pytest`, frontend build, and routes.
+
 ---
 
 ## 2. Extra Fixes (beyond original work list)
@@ -112,18 +121,25 @@
 - **`frontend/src/services/api.ts`**: Deleted default `Content-Type: application/json` header when request body is `FormData` so photo uploads send a proper multipart boundary.
 - **`backend/apps/equipment/admin.py` (Batch 4.6)**: Attached `EquipmentPhotoAdminForm` calling `validate_image_upload` so image uploads via Django Admin are validated as well as DRF uploads.
 - **`docker-compose.yml` & `frontend/nginx.conf` (post-Batch 4.6 media/cache fix)**: Mounted existing `backend_media` volume read-only into `frontend` (`/usr/share/nginx/media:ro`), served `/media/` directly via Nginx (`alias`, `autoindex off`, `X-Content-Type-Options: nosniff`) so media also works when `DEBUG=False`, and added `Cache-Control: no-cache` on `location /` so browsers revalidate `index.html` after rebuilds.
+- **`frontend/src/components/layout/AppShell.tsx` (Batch 5)**: Replaced hard-coded French skip-link text with `t('nav.skipToContent')` and synced `document.documentElement.lang` with the active FR/EN language.
+- **`frontend/src/components/layout/Header.tsx` (Batch 5)**: Added active-state highlight and `aria-pressed` on the desktop FR/EN switcher buttons to match the mobile menu.
 
 ---
 
 ## 3. Tests & Build
-- **Backend tests:** Full suite at end of Batch 4.6: **59 passed, 0 failed** (8 warnings, 2.86s). Includes 3 new tests in `equipment/tests/test_equipment_api.py` (2) and `useful_links/tests/test_useful_links_api.py` (1).
-- **Frontend build:** `docker compose build frontend` **passed** at end of Batch 4.6 (including `tsc && vite build`).
-- **Public API smoke check**: 9/9 public endpoints returned HTTP 200 JSON.
+- **Backend tests:** Full suite at end of Batch 5: **61 passed, 0 failed** (8 warnings, 5.17s). Includes 2 new tests in `accounts/tests/test_seed_demo_data.py`.
+- **Frontend build:** `docker compose build frontend` **passed** at end of Batch 5 (including `tsc && vite build`, 9.8s).
+- **Public API smoke check**: 9/9 public endpoints returned HTTP 200 JSON (verified at end of Batch 3); `/api/equipment/`, `/api/equipment/1/`, and `/media/equipment/photos/photo-test_MUYu1hs.png` verified HTTP 200 after Nginx media mount fix.
 
 ---
 
 ## 4. Not Done Yet
-- **Batch 5 — Oversight, accessibility, docs, demo data:** Director approval UI, a11y/mobile pass, `README.md` (note: verify official LITAN expansion and Nâama vs Béjaïa inconsistency), `seed_demo_data` management command, final report.
+- **Phase 1 remaining confirmations / items not built here:**
+  - Confirm official full expansion of **LITAN** with the team (not spelled out in `docs/cahier_des_charges.pdf`; previously `README.md` said `Nâama` while `frontend/src/locales/fr/translation.json` line 32 says `"Laboratoire d'Informatique et Technologies Avancées du Numérique"` — kept only `LITAN` in `README.md`).
+  - Manual visual check of `/direction/comptes`, mobile drawer, and keyboard navigation in a live browser (not performed here).
+  - Phase 1 member-facing CRUD UIs not yet built as dedicated pages (still manageable via Django Admin / API): team page editor for team leaders, member works (`MemberWork`) UI on `/mon-profil`, news publishing UI for team leaders/directors.
+  - Known issue (not changed): `settings.py` has `SOCIALACCOUNT_LOGIN_ON_GET = True`.
+  - Phase 2/3 items (out of scope for Phase 1): events calendar, research project pages, global search, multiple CV templates & English CV, ORCID import, external associate account workflow, online offer applications, dashboard/stats, annual PDF report, deployment guide/user guides/"note de choix".
 
 ---
 

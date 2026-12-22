@@ -11,6 +11,14 @@
   body {
     @apply bg-white text-gray-900 antialiased;
   }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-primary-600;
+  }
 }
 
 @layer components {

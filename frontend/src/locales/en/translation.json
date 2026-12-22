@@ -15,6 +15,8 @@
     "links": "Useful Links",
     "contact": "Contact",
     "myProfile": "My Profile",
+    "directorAccounts": "Account approval",
+    "skipToContent": "Skip to main content",
     "admin": "Administration",
     "logout": "Log out",
     "login": "Log in",
@@ -203,6 +205,22 @@
     "phone": "Phone",
     "address": "Address",
     "mapTitle": "Laboratory location"
+  },
+  "director": {
+    "title": "Pending Account Approvals",
+    "subtitle": "Approve or reject access requests from new @estin.dz accounts.",
+    "accessDenied": "Access restricted to approved directors and site administrators.",
+    "noPending": "No accounts awaiting approval at the moment.",
+    "name": "Name",
+    "email": "Email",
+    "requestedOn": "Requested on",
+    "actions": "Actions",
+    "approve": "Approve",
+    "reject": "Reject",
+    "confirmReject": "Reject account for {{name}}?",
+    "approveSuccess": "Account for {{name}} has been approved.",
+    "rejectSuccess": "Account for {{name}} has been rejected.",
+    "actionError": "Unable to process this request. Please try again."
   },
   "common": {
     "loading": "Loading…",

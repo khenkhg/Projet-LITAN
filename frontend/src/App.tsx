@@ -14,6 +14,7 @@ import ContactPage from '@/pages/ContactPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import PendingApprovalPage from '@/pages/PendingApprovalPage'
 import ProfileEditPage from '@/pages/ProfileEditPage'
+import DirectorAccountsPage from '@/pages/DirectorAccountsPage'
 
 export default function App() {
   return (
@@ -31,6 +32,7 @@ export default function App() {
         <Route path="/liens" element={<LinksPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/mon-profil" element={<ProfileEditPage />} />
+        <Route path="/direction/comptes" element={<DirectorAccountsPage />} />
         <Route path="/en-attente" element={<PendingApprovalPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

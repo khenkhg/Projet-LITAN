@@ -25,7 +25,10 @@ export default function MembersPage() {
                     className="w-14 h-14 rounded-full object-cover shrink-0"
                   />
                 ) : (
-                  <div className="w-14 h-14 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-semibold text-lg shrink-0">
+                  <div
+                    aria-hidden="true"
+                    className="w-14 h-14 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-semibold text-lg shrink-0"
+                  >
                     {(member.user.first_name?.[0] || '') + (member.user.last_name?.[0] || '')}
                   </div>
                 )}

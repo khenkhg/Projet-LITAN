@@ -15,6 +15,8 @@
     "links": "Liens utiles",
     "contact": "Contact",
     "myProfile": "Mon profil",
+    "directorAccounts": "Validation des comptes",
+    "skipToContent": "Aller au contenu principal",
     "admin": "Administration",
     "logout": "Se déconnecter",
     "login": "Se connecter",
@@ -203,6 +205,22 @@
     "phone": "Téléphone",
     "address": "Adresse",
     "mapTitle": "Localisation du laboratoire"
+  },
+  "director": {
+    "title": "Validation des comptes en attente",
+    "subtitle": "Approuvez ou rejetez les demandes d'accès des nouveaux comptes @estin.dz.",
+    "accessDenied": "Accès réservé à la direction et aux administrateurs approuvés.",
+    "noPending": "Aucun compte en attente de validation pour le moment.",
+    "name": "Nom",
+    "email": "E-mail",
+    "requestedOn": "Demandé le",
+    "actions": "Actions",
+    "approve": "Approuver",
+    "reject": "Rejeter",
+    "confirmReject": "Rejeter le compte de {{name}} ?",
+    "approveSuccess": "Le compte de {{name}} a été approuvé.",
+    "rejectSuccess": "Le compte de {{name}} a été rejeté.",
+    "actionError": "Impossible de traiter cette demande. Veuillez réessayer."
   },
   "common": {
     "loading": "Chargement…",
