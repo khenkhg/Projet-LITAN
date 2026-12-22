@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import api from '@/services/api'
 
 export interface PublicationAuthor {
@@ -36,19 +36,97 @@ export interface Publication {
   teams: number[]
   team_details: PublicationTeam[]
   publication_type: string
+  created_by: number | null
   created_at: string
 }
 
-export function usePublications() {
+export interface PublicationFilters {
+  team?: string
+  author?: string
+  year?: string
+  type?: string
+}
+
+export interface PublicationAuthorInput {
+  author_name: string
+  member?: number | null
+}
+
+export interface PublicationPayload {
+  title: string
+  publication_type: string
+  year: number
+  venue?: string
+  volume?: string
+  issue?: string
+  pages?: string
+  doi?: string | null
+  url?: string
+  abstract?: string
+  teams?: number[]
+  authors_data?: PublicationAuthorInput[]
+}
+
+export function buildPublicationQuery(filters?: PublicationFilters): string {
+  const params = new URLSearchParams()
+  if (filters?.team) params.set('team', filters.team)
+  if (filters?.author) params.set('author', filters.author)
+  if (filters?.year) params.set('year', filters.year)
+  if (filters?.type) params.set('type', filters.type)
+  return params.toString()
+}
+
+export function usePublications(filters?: PublicationFilters) {
+  const queryClient = useQueryClient()
+  const qs = buildPublicationQuery(filters)
+
   const { data: publications, isLoading, error, isFetching } = useQuery<Publication[]>({
-    queryKey: ['publications'],
+    queryKey: ['publications', qs],
     queryFn: async () => {
-      const response = await api.get('/publications/')
+      const response = await api.get(qs ? `/publications/?${qs}` : '/publications/')
       return response.data.results
     },
     staleTime: 1000 * 60 * 5,
     retry: 1,
   })
 
-  return { publications, isLoading, error, isFetching }
+  const createMutation = useMutation({
+    mutationFn: async (payload: PublicationPayload) => {
+      const response = await api.post<Publication>('/publications/', payload)
+      return response.data
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['publications'] })
+    },
+  })
+
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: Partial<PublicationPayload> }) => {
+      const response = await api.patch<Publication>(`/publications/${id}/`, data)
+      return response.data
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['publications'] })
+    },
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await api.delete(`/publications/${id}/`)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['publications'] })
+    },
+  })
+
+  return {
+    publications,
+    isLoading,
+    error,
+    isFetching,
+    createPublication: createMutation.mutateAsync,
+    updatePublication: updateMutation.mutateAsync,
+    deletePublication: deleteMutation.mutateAsync,
+    isSaving: createMutation.isPending || updateMutation.isPending,
+  }
 }

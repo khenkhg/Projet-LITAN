@@ -1,7 +1,7 @@
 # LITAN Website — Relay Progress Log (`docs/PROGRESS.md`)
 
 **Branch:** `Dina` (Turn 5 of 6)
-**Current status:** Batch 1, Batch 2, Batch 3 & Batch 4.1 (profile editing + visibility) COMPLETE (49 backend tests passed, frontend build passed). Next: **Batch 4.2** (publications add/edit + filters).
+**Current status:** Batch 1, Batch 2, Batch 3, Batch 4.1 & Batch 4.2 (publications CRUD, author/team linking, filters) COMPLETE (51 backend tests passed, frontend build passed). Next: **Batch 4.3** (real Crossref DOI import).
 
 ---
 
@@ -52,6 +52,14 @@
 - `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `profile.*` translation keys.
 - `backend/apps/accounts/tests/test_permissions_privacy.py`: Added `test_owner_can_change_visibility_and_it_applies_immediately`.
 
+### Batch 4.2 — Publications: Manual Add/Edit, Filters & Author/Team Linking
+- `backend/apps/publications/serializers.py`: Added `PublicationAuthorWriteSerializer` + write-only `authors_data` on `PublicationSerializer`; atomic author replacement on update; auto-snapshot of linked authors' active teams on creation when `teams` is omitted; whitespace DOI normalized to `None`.
+- `backend/apps/publications/views.py`: Converted `PublicationViewSet` to `ModelViewSet` with `CanEditPublication` (creator, linked member author, or director/admin); added `_filter_publications` supporting `?team=`, `?author=`, `?year=`, `?type=` on both list and BibTeX list export.
+- `backend/apps/publications/tests/test_publications_api.py`: Added CRUD + permission + team-snapshot + filter + filtered-BibTeX tests (2 new test methods).
+- `frontend/src/hooks/usePublications.ts`: Added `PublicationFilters`, `buildPublicationQuery`, and create/update/delete mutations.
+- `frontend/src/pages/PublicationsPage.tsx`: Added filter bar (team, author, year, type, reset, filtered BibTeX export link) and manual add/edit/delete form for approved members (dynamic ordered authors linked to lab members + team checkboxes).
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added publication form/filter translation keys.
+
 ---
 
 ## 2. Extra Fixes (beyond original work list)
@@ -71,14 +79,14 @@
 ---
 
 ## 3. Tests & Build
-- **Backend tests** (`docker compose exec -T backend pytest --reuse-db`): **49 passed, 0 failed** (8 warnings).
+- **Backend tests** (`docker compose exec -T backend pytest --reuse-db`): **51 passed, 0 failed** (8 warnings).
 - **Frontend build** (`docker compose build frontend`): **Passed** (`tsc && vite build`, exit code 0).
 - **Public API smoke check**: 9/9 public endpoints returned HTTP 200 JSON.
 
 ---
 
 ## 4. Not Done Yet
-- **Batch 4 — Missing essentials (remaining):** Publication manual add/edit + filters (team, author, year, type), real Crossref DOI import, offer validation workflow, WeasyPrint French CV PDF, equipment photos & detail page, internal useful links for approved members.
+- **Batch 4 — Missing essentials (remaining):** Real Crossref DOI import, offer validation workflow, WeasyPrint French CV PDF, equipment photos & detail page, internal useful links for approved members.
 - **Batch 5 — Oversight, accessibility, docs, demo data:** Director approval UI, a11y/mobile pass, `README.md`, `seed_demo_data` management command, final report.
 
 ---

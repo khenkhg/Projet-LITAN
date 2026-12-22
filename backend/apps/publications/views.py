@@ -1,13 +1,61 @@
 import re
 from django.http import HttpResponse
-from rest_framework.viewsets import ReadOnlyModelViewSet
+from rest_framework.viewsets import ModelViewSet
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, permissions
 
-from apps.accounts.permissions import IsApprovedMember
+from apps.accounts.permissions import IsApprovedMember, is_director_or_admin
 from .models import Publication, PublicationType
 from .serializers import PublicationSerializer
+
+
+class CanEditPublication(permissions.BasePermission):
+    """
+    Object-level permission for updating/deleting a publication:
+    - Approved director / site admin
+    - Creator (created_by)
+    - Any linked lab-member author
+    """
+
+    def has_object_permission(self, request, view, obj):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        user = request.user
+        if not user or not user.is_authenticated:
+            return False
+        if is_director_or_admin(user):
+            return True
+        if obj.created_by_id == user.id:
+            return True
+        return obj.authors.filter(member_id=user.id).exists()
+
+
+def _filter_publications(queryset, params):
+    """Apply public query-parameter filters: team, author, year, type."""
+    team = (params.get("team") or "").strip()
+    if team:
+        if team.isdigit():
+            queryset = queryset.filter(teams__id=int(team))
+        else:
+            queryset = queryset.filter(teams__slug=team)
+
+    author = (params.get("author") or "").strip()
+    if author:
+        if author.isdigit():
+            queryset = queryset.filter(authors__member_id=int(author))
+        else:
+            queryset = queryset.filter(authors__author_name__icontains=author)
+
+    year = (params.get("year") or "").strip()
+    if year.isdigit():
+        queryset = queryset.filter(year=int(year))
+
+    pub_type = (params.get("type") or "").strip()
+    if pub_type:
+        queryset = queryset.filter(publication_type=pub_type)
+
+    return queryset.distinct()
 
 
 ENTRY_TYPE_MAP = {
@@ -87,14 +135,31 @@ def format_publication_bibtex(publication: Publication) -> str:
     return "\n".join(lines)
 
 
-class PublicationViewSet(ReadOnlyModelViewSet):
+class PublicationViewSet(ModelViewSet):
+    """
+    Publications CRUD + public filtering (?team=, ?author=, ?year=, ?type=).
+    - Read: public (AllowAny).
+    - Create: approved members only.
+    - Update/Delete: creator, linked member author, or director/site admin.
+    """
+
     queryset = (
         Publication.objects.prefetch_related("authors__member__profile", "teams")
         .all()
         .order_by("-year", "title")
     )
     serializer_class = PublicationSerializer
-    permission_classes = [permissions.AllowAny]
+
+    def get_permissions(self):
+        if self.action in ("list", "retrieve"):
+            return [permissions.AllowAny()]
+        if self.action == "create":
+            return [IsApprovedMember()]
+        return [IsApprovedMember(), CanEditPublication()]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        return _filter_publications(qs, self.request.query_params).order_by("-year", "title")
 
 
 class BibtexExportView(APIView):
@@ -133,7 +198,10 @@ class BibtexListExportView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
-        publications = Publication.objects.prefetch_related("authors__member").all().order_by("-year", "title")
+        publications = _filter_publications(
+            Publication.objects.prefetch_related("authors__member").all(),
+            request.query_params,
+        ).order_by("-year", "title")
         entries = [format_publication_bibtex(pub) for pub in publications]
         bibtex_content = "\n\n".join(entries)
 

@@ -86,3 +86,128 @@ class TestPublicationsRoutesAndBibtex:
         assert "email" not in res.data["authors"][0]["member"]
         assert res.data["authors"][1]["member"] is None
         assert res.data["team_details"][0]["acronym"] == "EAI"
+
+
+@pytest.mark.django_db
+class TestPublicationsCRUDAndFilters:
+    def test_create_with_authors_snapshots_teams_and_checks_permissions(self, api_client):
+        from apps.teams.models import Team, TeamMembership
+
+        alice = User.objects.create(
+            email="alice-pub@estin.dz",
+            username="alice-pub@estin.dz",
+            first_name="Alice",
+            last_name="A",
+            status=AccountStatus.APPROVED,
+        )
+        bob = User.objects.create(
+            email="bob-pub@estin.dz",
+            username="bob-pub@estin.dz",
+            first_name="Bob",
+            last_name="B",
+            status=AccountStatus.APPROVED,
+        )
+        pending = User.objects.create(
+            email="pend-pub@estin.dz",
+            username="pend-pub@estin.dz",
+            status=AccountStatus.PENDING,
+        )
+        director = User.objects.create(
+            email="dir-pub@estin.dz",
+            username="dir-pub@estin.dz",
+            status=AccountStatus.APPROVED,
+            is_director=True,
+        )
+        team = Team.objects.create(name="Vision", slug="vision", acronym="VIS")
+        TeamMembership.objects.create(team=team, user=alice, is_active=True)
+
+        list_url = reverse("publication-list")
+        payload = {
+            "title": "Zero-Shot Detection",
+            "publication_type": PublicationType.JOURNAL,
+            "year": 2026,
+            "doi": "   ",
+            "authors_data": [
+                {"author_name": "Alice A", "member": alice.id},
+                {"author_name": "External Coauthor", "member": None},
+            ],
+        }
+
+        # Visitor and pending denied
+        assert api_client.post(list_url, payload, format="json").status_code == 403
+        api_client.force_login(pending)
+        assert api_client.post(list_url, payload, format="json").status_code == 403
+
+        # Approved member creates; blank DOI -> None; teams auto-snapshotted from author
+        api_client.force_login(alice)
+        res = api_client.post(list_url, payload, format="json")
+        assert res.status_code == 201
+        pub_id = res.data["id"]
+        assert res.data["doi"] is None
+        assert res.data["created_by"] == alice.id
+        assert len(res.data["authors"]) == 2
+        assert res.data["team_details"][0]["slug"] == "vision"
+
+        detail_url = reverse("publication-detail", args=[pub_id])
+
+        # Unrelated approved member cannot edit/delete
+        api_client.force_login(bob)
+        assert api_client.patch(detail_url, {"title": "Hijacked"}, format="json").status_code == 403
+        assert api_client.delete(detail_url).status_code == 403
+
+        # Creator can update authors atomically
+        api_client.force_login(alice)
+        upd = api_client.patch(
+            detail_url,
+            {
+                "title": "Zero-Shot Detection v2",
+                "authors_data": [
+                    {"author_name": "External First", "member": None},
+                    {"author_name": "Alice A", "member": alice.id},
+                    {"author_name": "Bob B", "member": bob.id},
+                ],
+            },
+            format="json",
+        )
+        assert upd.status_code == 200
+        assert upd.data["title"] == "Zero-Shot Detection v2"
+        assert [a["author_name"] for a in upd.data["authors"]] == [
+            "External First",
+            "Alice A",
+            "Bob B",
+        ]
+
+        # Linked co-author Bob can now edit
+        api_client.force_login(bob)
+        assert api_client.patch(detail_url, {"venue": "TPAMI"}, format="json").status_code == 200
+
+        # Director can delete
+        api_client.force_login(director)
+        assert api_client.delete(detail_url).status_code == 204
+
+    def test_publication_filters_and_filtered_bibtex(self, api_client, sample_publication):
+        from apps.teams.models import Team
+
+        t1 = Team.objects.create(name="Edge AI", slug="edge-ai", acronym="EAI")
+        t2 = Team.objects.create(name="Networks", slug="networks", acronym="NET")
+        sample_publication.teams.add(t1)
+
+        other = Publication.objects.create(
+            title="6G Routing",
+            publication_type=PublicationType.JOURNAL,
+            year=2024,
+        )
+        other.teams.add(t2)
+        PublicationAuthor.objects.create(publication=other, author_name="Zed, Marc", order=1)
+
+        url = reverse("publication-list")
+        assert len(api_client.get(url, {"team": "edge-ai"}).data["results"]) == 1
+        assert len(api_client.get(url, {"team": str(t2.id)}).data["results"]) == 1
+        assert len(api_client.get(url, {"author": "benali"}).data["results"]) == 1
+        assert len(api_client.get(url, {"year": "2024"}).data["results"]) == 1
+        assert len(api_client.get(url, {"type": "conference"}).data["results"]) == 1
+        assert len(api_client.get(url, {"year": "notanumber"}).data["results"]) == 2
+
+        bib = api_client.get(reverse("publication-bibtex-list"), {"year": "2024"}).data["bibtex"]
+        assert "6G Routing" in bib
+        assert "Deep Learning" not in bib
