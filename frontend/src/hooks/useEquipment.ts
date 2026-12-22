@@ -1,6 +1,14 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import api from '@/services/api'
 
+export interface EquipmentPhoto {
+  id: number
+  image: string
+  caption: string
+  is_primary: boolean
+  order: number
+}
+
 export interface Equipment {
   id: number
   name: string
@@ -11,10 +19,24 @@ export interface Equipment {
   location: string
   booking_url: string | null
   is_operational: boolean
+  photos: EquipmentPhoto[]
   created_at: string
 }
 
-export type EquipmentPayload = Partial<Omit<Equipment, 'id' | 'slug' | 'created_at'>>
+export type EquipmentPayload = Partial<Omit<Equipment, 'id' | 'slug' | 'photos' | 'created_at'>>
+
+export function useEquipmentItem(id?: string) {
+  return useQuery<Equipment>({
+    queryKey: ['equipment', id],
+    queryFn: async () => {
+      const response = await api.get<Equipment>(`/equipment/${id}/`)
+      return response.data
+    },
+    enabled: Boolean(id),
+    staleTime: 1000 * 60 * 5,
+    retry: 1,
+  })
+}
 
 export function useEquipment() {
   const queryClient = useQueryClient()

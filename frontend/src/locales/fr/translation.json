@@ -149,6 +149,11 @@
     "category": "Catégorie",
     "specifications": "Caractéristiques",
     "location": "Localisation",
+    "photos": "Photos",
+    "operational": "Opérationnel",
+    "unavailable": "Indisponible",
+    "viewDetails": "Voir la fiche",
+    "backToList": "Retour aux équipements",
     "bookingComingSoon": "Réservation (bientôt disponible)"
   },
   "offers": {

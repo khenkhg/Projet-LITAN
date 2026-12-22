@@ -7,6 +7,7 @@ import MembersPage from '@/pages/MembersPage'
 import NewsPage from '@/pages/NewsPage'
 import PublicationsPage from '@/pages/PublicationsPage'
 import EquipmentPage from '@/pages/EquipmentPage'
+import EquipmentDetailPage from '@/pages/EquipmentDetailPage'
 import OffersPage from '@/pages/OffersPage'
 import LinksPage from '@/pages/LinksPage'
 import ContactPage from '@/pages/ContactPage'
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="/actualites" element={<NewsPage />} />
         <Route path="/publications" element={<PublicationsPage />} />
         <Route path="/equipements" element={<EquipmentPage />} />
+        <Route path="/equipements/:id" element={<EquipmentDetailPage />} />
         <Route path="/offres" element={<OffersPage />} />
         <Route path="/liens" element={<LinksPage />} />
         <Route path="/contact" element={<ContactPage />} />

@@ -149,6 +149,11 @@
     "category": "Category",
     "specifications": "Specifications",
     "location": "Location",
+    "photos": "Photos",
+    "operational": "Operational",
+    "unavailable": "Unavailable",
+    "viewDetails": "View details",
+    "backToList": "Back to equipment",
     "bookingComingSoon": "Booking (coming soon)"
   },
   "offers": {

@@ -9,7 +9,7 @@ class EquipmentViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [permissions.AllowAny]
 
     def get_queryset(self):
-        queryset = Equipment.objects.all()
+        queryset = Equipment.objects.prefetch_related("photos").all()
         is_operational = self.request.query_params.get("is_operational")
         if is_operational is not None:
             queryset = queryset.filter(is_operational=is_operational.lower() == "true")

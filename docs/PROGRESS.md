@@ -1,7 +1,7 @@
 # LITAN Website — Relay Progress Log (`docs/PROGRESS.md`)
 
 **Branch:** `Dina` (Turn 5 of 6)
-**Current status:** Batch 1, 2, 3, 4.1, 4.2, 4.3, 4.4 & 4.5 (French CV PDF with WeasyPrint) COMPLETE (scoped tests: 2 passed; full suite + frontend build deferred to end of Batch 4). Next: **Batch 4.6** (equipment photos/detail page + internal useful links).
+**Current status:** Batch 1, 2, 3, 4.1, 4.2, 4.3, 4.4, 4.5 & 4.6 COMPLETE (full suite: **59 passed, 0 failed**; frontend Docker build OK). Next: **Batch 5** (director approval UI, accessibility/mobile pass, demo seed command, README/docs).
 
 ---
 
@@ -81,6 +81,18 @@
 - `backend/requirements.txt`: Pinned `pydyf==0.10.0` (fixes `WeasyPrint 62.3` crash with `pydyf 0.13.0`).
 - `frontend/src/pages/MembersPage.tsx` & `ProfileEditPage.tsx`: Added **Télécharger le CV (PDF)** links.
 
+### Batch 4.6 — Equipment Photos, Detail Page & Internal Useful Links
+- `backend/apps/equipment/serializers.py`: Added `EquipmentPhotoSerializer` (using `validate_image_upload`) and exposed read-only nested `photos` on `EquipmentSerializer`.
+- `backend/apps/equipment/views.py`: Added `prefetch_related("photos")` on `EquipmentViewSet.get_queryset()`.
+- `backend/apps/equipment/admin.py`: Added `EquipmentPhotoAdminForm` enforcing `validate_image_upload` on uploads done through Django Admin (no model/migration changes).
+- `backend/apps/useful_links/views.py`: Updated `UsefulLinkViewSet.get_queryset()` to return all links to approved members (`is_approved_user`) and only `is_internal=False` to visitors, pending, and rejected users.
+- `backend/apps/equipment/tests/test_equipment_api.py` *(new)*: 2 tests verifying ordered `photos` in list/detail responses and upload validation (valid PNG, invalid extension, fake image content, oversized file, admin form).
+- `backend/apps/useful_links/tests/test_useful_links_api.py` *(new)*: 1 test verifying internal links are hidden (and 404 on detail) for visitor/pending/rejected and visible to approved members.
+- `frontend/src/hooks/useEquipment.ts`: Added `EquipmentPhoto` type, `photos` on `Equipment`, and `useEquipmentItem(id)`.
+- `frontend/src/pages/EquipmentPage.tsx`: Displayed primary photo thumbnail, operational/unavailable badge, and link to `/equipements/:id`.
+- `frontend/src/pages/EquipmentDetailPage.tsx` *(new)* & `frontend/src/App.tsx`: Added equipment detail page with photo gallery, description, category, location, status badge, specifications table, and booking placeholder.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `equipment.*` translation keys.
+
 ---
 
 ## 2. Extra Fixes (beyond original work list)
@@ -98,19 +110,19 @@
 - **`frontend/src/pages/LinksPage.tsx`**: Removed duplicate error message, guarded empty/list states with `!isLoading && !error`, displayed `category` and `is_internal` badges.
 - **`frontend/src/components/layout/Header.tsx`**: Added `/actualites` to `NAV_ITEMS`, `whitespace-nowrap` on nav links, and FR/EN switcher inside mobile menu.
 - **`frontend/src/services/api.ts`**: Deleted default `Content-Type: application/json` header when request body is `FormData` so photo uploads send a proper multipart boundary.
+- **`backend/apps/equipment/admin.py` (Batch 4.6)**: Attached `EquipmentPhotoAdminForm` calling `validate_image_upload` so image uploads via Django Admin are validated as well as DRF uploads.
 
 ---
 
 ## 3. Tests & Build
-- **Backend tests:** Full suite at end of Batch 4.2: **51 passed, 0 failed**. Scoped runs: Batch 4.3 (`test_publications_api.py`) **9 passed**; Batch 4.4 (`test_offers_api.py`) **5 passed**; Batch 4.5 (`test_cv_pdf.py`) **2 passed, 0 failed** (1.27s).
-- **Frontend build:** Passed at end of Batch 4.2; will re-run once at the end of Batch 4.
+- **Backend tests:** Full suite at end of Batch 4.6: **59 passed, 0 failed** (8 warnings, 2.86s). Includes 3 new tests in `equipment/tests/test_equipment_api.py` (2) and `useful_links/tests/test_useful_links_api.py` (1).
+- **Frontend build:** `docker compose build frontend` **passed** at end of Batch 4.6 (including `tsc && vite build`).
 - **Public API smoke check**: 9/9 public endpoints returned HTTP 200 JSON.
 
 ---
 
 ## 4. Not Done Yet
-- **Batch 4 — Missing essentials (remaining):** Equipment photos & detail page, internal useful links for approved members.
-- **Batch 5 — Oversight, accessibility, docs, demo data:** Director approval UI, a11y/mobile pass, `README.md`, `seed_demo_data` management command, final report.
+- **Batch 5 — Oversight, accessibility, docs, demo data:** Director approval UI, a11y/mobile pass, `README.md` (note: verify official LITAN expansion and Nâama vs Béjaïa inconsistency), `seed_demo_data` management command, final report.
 
 ---
 
