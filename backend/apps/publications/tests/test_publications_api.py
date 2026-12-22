@@ -211,3 +211,94 @@ class TestPublicationsCRUDAndFilters:
         bib = api_client.get(reverse("publication-bibtex-list"), {"year": "2024"}).data["bibtex"]
         assert "6G Routing" in bib
         assert "Deep Learning" not in bib
+
+
+@pytest.mark.django_db
+class TestCrossrefDOIImport:
+    def test_crossref_import_creates_publication_links_member_and_snapshots_team(self, api_client, monkeypatch):
+        from unittest.mock import Mock
+        from apps.publications import crossref
+        from apps.teams.models import Team, TeamMembership
+
+        alice = User.objects.create(
+            email="alice-doi@estin.dz",
+            username="alice-doi@estin.dz",
+            first_name="Alice",
+            last_name="Benali",
+            status=AccountStatus.APPROVED,
+        )
+        team = Team.objects.create(name="IA", slug="ia", acronym="IA")
+        TeamMembership.objects.create(team=team, user=alice, is_active=True)
+
+        fake_resp = Mock()
+        fake_resp.status_code = 200
+        fake_resp.json.return_value = {
+            "message": {
+                "title": ["Federated Learning on <i>Edge</i>"],
+                "type": "journal-article",
+                "published-print": {"date-parts": [[2025, 4, 15]]},
+                "container-title": ["IEEE Access"],
+                "volume": "13",
+                "issue": "2",
+                "page": "100-112",
+                "URL": "https://doi.org/10.1109/ACCESS.2025.1234567",
+                "abstract": "<jats:p>A novel approach.</jats:p>",
+                "author": [
+                    {"given": "Alice", "family": "Benali"},
+                    {"given": "John", "family": "Smith"},
+                ],
+            }
+        }
+        monkeypatch.setattr(crossref.requests, "get", lambda *a, **kw: fake_resp)
+
+        api_client.force_login(alice)
+        url = reverse("publication-doi-import")
+        res = api_client.post(
+            url,
+            {"dois": ["https://doi.org/10.1109/ACCESS.2025.1234567", "bad-doi"]},
+            format="json",
+        )
+        assert res.status_code == 200
+        assert res.data["success_count"] == 1
+        assert res.data["error_count"] == 1
+        assert res.data["imported"] == ["10.1109/ACCESS.2025.1234567"]
+
+        pub = Publication.objects.get(doi="10.1109/ACCESS.2025.1234567")
+        assert pub.title == "Federated Learning on Edge"
+        assert pub.publication_type == PublicationType.JOURNAL
+        assert pub.year == 2025
+        assert pub.venue == "IEEE Access"
+        assert pub.abstract == "A novel approach."
+        assert list(pub.teams.values_list("slug", flat=True)) == ["ia"]
+        authors = list(pub.authors.order_by("order"))
+        assert len(authors) == 2
+        assert authors[0].member_id == alice.id
+        assert authors[1].member_id is None
+
+        # Duplicate DOI is skipped cleanly
+        dup = api_client.post(url, {"dois": ["10.1109/ACCESS.2025.1234567"]}, format="json")
+        assert dup.status_code == 200
+        assert dup.data["success_count"] == 0
+        assert dup.data["error_count"] == 1
+
+    def test_crossref_404_and_invalid_doi_reported(self, api_client, monkeypatch):
+        from unittest.mock import Mock
+        from apps.publications import crossref
+
+        user = User.objects.create(
+            email="u-doi@estin.dz",
+            username="u-doi@estin.dz",
+            status=AccountStatus.APPROVED,
+        )
+        fake_404 = Mock(status_code=404)
+        monkeypatch.setattr(crossref.requests, "get", lambda *a, **kw: fake_404)
+
+        api_client.force_login(user)
+        res = api_client.post(
+            reverse("publication-doi-import"),
+            {"dois": ["10.9999/does-not-exist", "http://evil.example/ssrf"]},
+            format="json",
+        )
+        assert res.status_code == 200
+        assert res.data["success_count"] == 0
+        assert res.data["error_count"] == 2

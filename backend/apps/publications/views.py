@@ -1,12 +1,15 @@
 import re
+from django.db import transaction
 from django.http import HttpResponse
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, permissions
 
+from apps.accounts.models import AccountStatus, User
 from apps.accounts.permissions import IsApprovedMember, is_director_or_admin
-from .models import Publication, PublicationType
+from .crossref import CrossrefError, fetch_crossref_work, normalize_doi
+from .models import Publication, PublicationAuthor, PublicationType
 from .serializers import PublicationSerializer
 
 
@@ -212,11 +215,25 @@ class BibtexListExportView(APIView):
         return Response({"bibtex": bibtex_content}, status=status.HTTP_200_OK)
 
 
+def _match_approved_member(given: str, family: str):
+    """Return the unique approved User matching first_name/last_name, or None."""
+    if not given or not family:
+        return None
+    matches = list(
+        User.objects.filter(
+            status=AccountStatus.APPROVED,
+            first_name__iexact=given,
+            last_name__iexact=family,
+        )[:2]
+    )
+    return matches[0] if len(matches) == 1 else None
+
+
 class DOIImportView(APIView):
     """
-    Import publications from DOI. (Real Crossref lookup is implemented in Batch 4.)
+    Import publications from real Crossref public API metadata.
     POST /api/publications/doi-import/
-    Accepts JSON: {"dois": ["10.1234/...", "10.5678/..."]}
+    Accepts JSON: {"dois": ["10.1234/...", "https://doi.org/10.5678/..."]}
     """
 
     permission_classes = [IsApprovedMember]
@@ -229,31 +246,64 @@ class DOIImportView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        if len(dois) > 20:
+            return Response(
+                {"detail": "Maximum 20 DOI par import."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         imported = []
         failed = []
+        created_publications = []
 
-        for doi in dois:
+        for raw_doi in dois:
+            if not isinstance(raw_doi, str) or not raw_doi.strip():
+                failed.append({"doi": str(raw_doi), "reason": "DOI vide ou invalide."})
+                continue
+
             try:
-                pub, created = Publication.objects.get_or_create(
-                    doi=doi,
-                    defaults={
-                        "title": f"Publication DOI: {doi}",
-                        "year": 2024,
-                        "abstract": f"Importé depuis DOI: {doi}",
-                        "created_by": request.user,
-                    },
-                )
-                if created:
-                    imported.append(doi)
-                else:
-                    failed.append({"doi": doi, "reason": "Déjà existant"})
-            except Exception as e:
-                failed.append({"doi": doi, "reason": str(e)})
+                clean_doi = normalize_doi(raw_doi)
+            except CrossrefError as exc:
+                failed.append({"doi": raw_doi.strip(), "reason": str(exc)})
+                continue
+
+            if Publication.objects.filter(doi__iexact=clean_doi).exists():
+                failed.append({"doi": clean_doi, "reason": "Déjà existant."})
+                continue
+
+            try:
+                meta = fetch_crossref_work(clean_doi)
+            except CrossrefError as exc:
+                failed.append({"doi": clean_doi, "reason": str(exc)})
+                continue
+
+            authors_meta = meta.pop("authors", [])
+            with transaction.atomic():
+                pub = Publication.objects.create(**meta, created_by=request.user)
+                team_ids = set()
+                for idx, author in enumerate(authors_meta, start=1):
+                    member = _match_approved_member(author.get("given", ""), author.get("family", ""))
+                    PublicationAuthor.objects.create(
+                        publication=pub,
+                        member=member,
+                        author_name=author["author_name"],
+                        order=idx,
+                    )
+                    if member is not None:
+                        team_ids.update(
+                            member.team_memberships.filter(is_active=True).values_list("team_id", flat=True)
+                        )
+                if team_ids:
+                    pub.teams.set(team_ids)
+
+            imported.append(clean_doi)
+            created_publications.append(PublicationSerializer(pub, context={"request": request}).data)
 
         return Response(
             {
                 "imported": imported,
                 "failed": failed,
+                "created_publications": created_publications,
                 "total": len(dois),
                 "success_count": len(imported),
                 "error_count": len(failed),

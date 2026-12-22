@@ -1,7 +1,7 @@
 # LITAN Website — Relay Progress Log (`docs/PROGRESS.md`)
 
 **Branch:** `Dina` (Turn 5 of 6)
-**Current status:** Batch 1, Batch 2, Batch 3, Batch 4.1 & Batch 4.2 (publications CRUD, author/team linking, filters) COMPLETE (51 backend tests passed, frontend build passed). Next: **Batch 4.3** (real Crossref DOI import).
+**Current status:** Batch 1, 2, 3, 4.1, 4.2 & 4.3 (real Crossref DOI import) COMPLETE (scoped tests: 9 passed; full suite + frontend build deferred to end of Batch 4). Next: **Batch 4.4** (offer validation workflow).
 
 ---
 
@@ -60,6 +60,13 @@
 - `frontend/src/pages/PublicationsPage.tsx`: Added filter bar (team, author, year, type, reset, filtered BibTeX export link) and manual add/edit/delete form for approved members (dynamic ordered authors linked to lab members + team checkboxes).
 - `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added publication form/filter translation keys.
 
+### Batch 4.3 — Real Crossref DOI Import
+- `backend/apps/publications/crossref.py` *(new)*: ISO DOI normalization/validation (prevents SSRF/path traversal), Crossref API client (`requests`, 8s timeout, polite User-Agent), metadata mapping (title, type, year/date, venue, volume, issue, pages, url, JATS-stripped abstract, authors).
+- `backend/apps/publications/views.py`: Updated `DOIImportView` to call `fetch_crossref_work`, skip duplicates case-insensitively, cap batches at 20 DOIs, match unique approved lab members by name, snapshot active teams, and return `created_publications`.
+- `backend/apps/publications/tests/test_publications_api.py`: Added 2 mocked Crossref tests (import + team snapshot + duplicate skip, 404 + invalid DOI rejection).
+- `frontend/src/hooks/usePublications.ts` & `frontend/src/pages/PublicationsPage.tsx`: Added `importDOIs` mutation and inline **Importer via DOI** form with per-DOI status feedback.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added DOI import translation keys.
+
 ---
 
 ## 2. Extra Fixes (beyond original work list)
@@ -79,14 +86,14 @@
 ---
 
 ## 3. Tests & Build
-- **Backend tests** (`docker compose exec -T backend pytest --reuse-db`): **51 passed, 0 failed** (8 warnings).
-- **Frontend build** (`docker compose build frontend`): **Passed** (`tsc && vite build`, exit code 0).
+- **Backend tests:** Full suite at end of Batch 4.2: **51 passed, 0 failed**. Scoped run for Batch 4.3 (`test_publications_api.py`): **9 passed, 0 failed** (1.01s).
+- **Frontend build:** Passed at end of Batch 4.2; will re-run once at the end of Batch 4.
 - **Public API smoke check**: 9/9 public endpoints returned HTTP 200 JSON.
 
 ---
 
 ## 4. Not Done Yet
-- **Batch 4 — Missing essentials (remaining):** Real Crossref DOI import, offer validation workflow, WeasyPrint French CV PDF, equipment photos & detail page, internal useful links for approved members.
+- **Batch 4 — Missing essentials (remaining):** Offer validation workflow, WeasyPrint French CV PDF, equipment photos & detail page, internal useful links for approved members.
 - **Batch 5 — Oversight, accessibility, docs, demo data:** Director approval UI, a11y/mobile pass, `README.md`, `seed_demo_data` management command, final report.
 
 ---

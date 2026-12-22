@@ -76,6 +76,15 @@ export function buildPublicationQuery(filters?: PublicationFilters): string {
   return params.toString()
 }
 
+export interface DOIImportResult {
+  imported: string[]
+  failed: { doi: string; reason: string }[]
+  created_publications: Publication[]
+  total: number
+  success_count: number
+  error_count: number
+}
+
 export function usePublications(filters?: PublicationFilters) {
   const queryClient = useQueryClient()
   const qs = buildPublicationQuery(filters)
@@ -119,6 +128,16 @@ export function usePublications(filters?: PublicationFilters) {
     },
   })
 
+  const importDOIMutation = useMutation({
+    mutationFn: async (dois: string[]) => {
+      const response = await api.post<DOIImportResult>('/publications/doi-import/', { dois })
+      return response.data
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['publications'] })
+    },
+  })
+
   return {
     publications,
     isLoading,
@@ -127,6 +146,8 @@ export function usePublications(filters?: PublicationFilters) {
     createPublication: createMutation.mutateAsync,
     updatePublication: updateMutation.mutateAsync,
     deletePublication: deleteMutation.mutateAsync,
+    importDOIs: importDOIMutation.mutateAsync,
+    isImportingDOI: importDOIMutation.isPending,
     isSaving: createMutation.isPending || updateMutation.isPending,
   }
 }

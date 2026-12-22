@@ -67,10 +67,19 @@ export default function PublicationsPage() {
     createPublication,
     updatePublication,
     deletePublication,
+    importDOIs,
+    isImportingDOI,
     isSaving,
   } = usePublications(filters)
 
   const [showForm, setShowForm] = useState(false)
+  const [showDOIForm, setShowDOIForm] = useState(false)
+  const [doiInput, setDoiInput] = useState('')
+  const [doiResult, setDoiResult] = useState<{
+    imported: string[]
+    failed: { doi: string; reason: string }[]
+  } | null>(null)
+  const [doiError, setDoiError] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [form, setForm] = useState<FormState>(makeEmptyForm)
   const [formError, setFormError] = useState<string | null>(null)
@@ -191,6 +200,29 @@ export default function PublicationsPage() {
     }))
   }
 
+  const handleDOIImport = async (e: FormEvent) => {
+    e.preventDefault()
+    setDoiError(null)
+    setDoiResult(null)
+    const dois = doiInput
+      .split(/[\n,;]+/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+    if (dois.length === 0) {
+      setDoiError(t('publications.doiEmptyError'))
+      return
+    }
+    try {
+      const res = await importDOIs(dois)
+      setDoiResult({ imported: res.imported, failed: res.failed })
+      if (res.imported.length > 0 && res.failed.length === 0) {
+        setDoiInput('')
+      }
+    } catch {
+      setDoiError(t('publications.doiImportError'))
+    }
+  }
+
   const resetFilters = () => {
     setFilters({})
     setAuthorDraft('')
@@ -202,13 +234,26 @@ export default function PublicationsPage() {
         <h1 className="text-3xl font-bold text-gray-900">{t('publications.title')}</h1>
         <div className="flex flex-wrap gap-2">
           {isApproved && (
-            <button
-              type="button"
-              onClick={openCreate}
-              className="px-4 py-2 bg-primary-600 text-white rounded text-sm font-medium hover:bg-primary-700 transition-colors"
-            >
-              {t('publications.addPublication')}
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={openCreate}
+                className="px-4 py-2 bg-primary-600 text-white rounded text-sm font-medium hover:bg-primary-700 transition-colors"
+              >
+                {t('publications.addPublication')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowDOIForm((prev) => !prev)
+                  setDoiError(null)
+                  setDoiResult(null)
+                }}
+                className="px-4 py-2 border border-primary-600 text-primary-700 rounded text-sm font-medium hover:bg-primary-50 transition-colors"
+              >
+                {t('publications.importDOI')}
+              </button>
+            </>
           )}
           <a
             href={bibtexExportHref}
@@ -291,6 +336,64 @@ export default function PublicationsPage() {
           </button>
         </div>
       </form>
+
+      {/* Crossref DOI Import Form */}
+      {showDOIForm && isApproved && (
+        <form
+          onSubmit={handleDOIImport}
+          className="bg-white border border-primary-200 rounded-lg p-5 shadow-sm mb-6 space-y-3"
+        >
+          <h2 className="text-lg font-semibold text-gray-900">{t('publications.importDOI')}</h2>
+          <p className="text-xs text-gray-600">{t('publications.doiHint')}</p>
+          <textarea
+            rows={3}
+            aria-label={t('publications.importDOI')}
+            placeholder="10.1038/s41586-020-2649-2"
+            value={doiInput}
+            onChange={(e) => setDoiInput(e.target.value)}
+            className="w-full border border-gray-300 rounded px-3 py-2 text-sm font-mono"
+          />
+          {doiError && (
+            <div role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+              {doiError}
+            </div>
+          )}
+          {doiResult && (
+            <div className="rounded border border-gray-200 bg-gray-50 px-3 py-2 text-sm space-y-1">
+              {doiResult.imported.length > 0 && (
+                <p className="text-green-700 font-medium">
+                  {t('publications.doiImportedCount', { count: doiResult.imported.length })}
+                </p>
+              )}
+              {doiResult.failed.length > 0 && (
+                <ul className="text-red-700 list-disc list-inside text-xs">
+                  {doiResult.failed.map((f, i) => (
+                    <li key={i}>
+                      <span className="font-mono">{f.doi}</span> : {f.reason}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowDOIForm(false)}
+              className="px-4 py-2 border border-gray-300 text-gray-700 rounded text-sm hover:bg-gray-50"
+            >
+              {t('common.cancel')}
+            </button>
+            <button
+              type="submit"
+              disabled={isImportingDOI}
+              className="px-4 py-2 bg-primary-600 text-white rounded text-sm font-medium hover:bg-primary-700 disabled:opacity-50"
+            >
+              {isImportingDOI ? t('common.loading') : t('publications.importDOI')}
+            </button>
+          </div>
+        </form>
+      )}
 
       {/* Manual Add / Edit Form */}
       {showForm && (
