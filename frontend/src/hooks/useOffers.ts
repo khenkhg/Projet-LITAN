@@ -43,8 +43,8 @@ export function useOffers() {
       const response = await api.post<Offer>('/offers/', newOffer)
       return response.data
     },
-    onSuccess: (data) => {
-      queryClient.setQueryData<Offer[]>(['offers'], (old) => [...(old || []), data])
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['offers'] })
     },
   })
 
@@ -53,10 +53,8 @@ export function useOffers() {
       const response = await api.patch<Offer>(`/offers/${id}/`, data)
       return response.data
     },
-    onSuccess: (updated) => {
-      queryClient.setQueryData<Offer[]>(['offers'], (old) =>
-        (old || []).map((item) => (item.id === updated.id ? updated : item))
-      )
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['offers'] })
     },
   })
 
@@ -64,10 +62,18 @@ export function useOffers() {
     mutationFn: async (id: number) => {
       await api.delete(`/offers/${id}/`)
     },
-    onSuccess: (_, id) => {
-      queryClient.setQueryData<Offer[]>(['offers'], (old) =>
-        (old || []).filter((item) => item.id !== id)
-      )
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['offers'] })
+    },
+  })
+
+  const transitionMutation = useMutation({
+    mutationFn: async ({ id, action }: { id: number; action: 'submit' | 'validate' | 'reject' }) => {
+      const response = await api.post<Offer>(`/offers/${id}/${action}/`)
+      return response.data
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['offers'] })
     },
   })
 
@@ -76,8 +82,13 @@ export function useOffers() {
     isLoading,
     error,
     isFetching,
-    createOffer: createOfferMutation.mutate,
-    updateOffer: updateOfferMutation.mutate,
-    deleteOffer: deleteOfferMutation.mutate,
+    createOffer: createOfferMutation.mutateAsync,
+    updateOffer: updateOfferMutation.mutateAsync,
+    deleteOffer: deleteOfferMutation.mutateAsync,
+    submitOffer: (id: number) => transitionMutation.mutateAsync({ id, action: 'submit' }),
+    validateOffer: (id: number) => transitionMutation.mutateAsync({ id, action: 'validate' }),
+    rejectOffer: (id: number) => transitionMutation.mutateAsync({ id, action: 'reject' }),
+    isSaving: createOfferMutation.isPending || updateOfferMutation.isPending,
+    isTransitioning: transitionMutation.isPending,
   }
 }

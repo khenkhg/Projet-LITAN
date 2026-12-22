@@ -136,3 +136,52 @@ class TestOfferVisibilityFiltering:
         api_client.force_login(offer_setup["director"])
         res_filtered = api_client.get(reverse("offer-list") + "?status=draft")
         assert {o["id"] for o in res_filtered.data["results"]} == {offer_setup["draft"].id}
+
+
+@pytest.mark.django_db
+class TestOfferWorkflowActions:
+    def test_submit_validate_and_reject_workflow(self, api_client, offer_setup):
+        draft = offer_setup["draft"]
+        submit_url = reverse("offer-submit", args=[draft.id])
+        validate_url = reverse("offer-validate", args=[draft.id])
+        reject_url = reverse("offer-reject", args=[draft.id])
+
+        # Visitor and pending denied
+        assert api_client.post(submit_url).status_code == 403
+        api_client.force_login(offer_setup["pending"])
+        assert api_client.post(submit_url).status_code == 403
+
+        # Owner can submit draft -> pending_review
+        api_client.force_login(offer_setup["member"])
+        res = api_client.post(submit_url)
+        assert res.status_code == 200
+        assert res.data["status"] == OfferStatus.PENDING_REVIEW
+
+        # Owner cannot self-validate or self-reject
+        assert api_client.post(validate_url).status_code == 403
+        assert api_client.post(reject_url).status_code == 403
+
+        # Team leader of another team cannot validate/reject
+        other_leader = User.objects.create(
+            email="other-leader@estin.dz",
+            username="other-leader@estin.dz",
+            status=AccountStatus.APPROVED,
+        )
+        Team.objects.create(name="Other", slug="other", acronym="OTH", leader=other_leader)
+        api_client.force_login(other_leader)
+        assert api_client.post(validate_url).status_code == 404
+
+        # Team leader of offer's team CAN validate and audit trail is recorded
+        api_client.force_login(offer_setup["leader"])
+        res = api_client.post(validate_url)
+        assert res.status_code == 200
+        assert res.data["status"] == OfferStatus.VALIDATED
+        assert res.data["validated_by"] == offer_setup["leader"].id
+        assert res.data["validated_at"] is not None
+
+        # Director CAN reject
+        api_client.force_login(offer_setup["director"])
+        res = api_client.post(reject_url)
+        assert res.status_code == 200
+        assert res.data["status"] == OfferStatus.REJECTED
+        assert res.data["validated_by"] == offer_setup["director"].id

@@ -1,7 +1,7 @@
 # LITAN Website — Relay Progress Log (`docs/PROGRESS.md`)
 
 **Branch:** `Dina` (Turn 5 of 6)
-**Current status:** Batch 1, 2, 3, 4.1, 4.2 & 4.3 (real Crossref DOI import) COMPLETE (scoped tests: 9 passed; full suite + frontend build deferred to end of Batch 4). Next: **Batch 4.4** (offer validation workflow).
+**Current status:** Batch 1, 2, 3, 4.1, 4.2, 4.3 & 4.4 (offer validation workflow) COMPLETE (scoped tests: 5 passed; full suite + frontend build deferred to end of Batch 4). Next: **Batch 4.5** (automatic French CV PDF with WeasyPrint).
 
 ---
 
@@ -67,12 +67,19 @@
 - `frontend/src/hooks/usePublications.ts` & `frontend/src/pages/PublicationsPage.tsx`: Added `importDOIs` mutation and inline **Importer via DOI** form with per-DOI status feedback.
 - `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added DOI import translation keys.
 
+### Batch 4.4 — Offer Validation Workflow
+- `backend/apps/offers/views.py`: Blocked non-leaders from setting `REJECTED` or `VALIDATED` directly; recorded `validated_by` & `validated_at` on validation; added explicit `POST /api/offers/{id}/submit/`, `validate/`, and `reject/` actions (enforcing team leader of offer's team or director/admin).
+- `backend/apps/offers/tests/test_offers_api.py`: Added `test_submit_validate_and_reject_workflow` covering visitor, pending, owner, other team's leader, owning team leader, and director.
+- `frontend/src/hooks/useOffers.ts` & `frontend/src/pages/OffersPage.tsx`: Added `submitOffer`, `validateOffer`, `rejectOffer` mutations, invalidation on write, offer submission/edit form (draft or submit for review), status & expired badges, and validate/reject buttons for team leaders and director/admin.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added offer workflow/status translation keys.
+
 ---
 
 ## 2. Extra Fixes (beyond original work list)
 - **CRITICAL — `backend/apps/publications/serializers.py`**: Removed `depth = 1` (leaked `User.password` hash and `email` to visitors).
 - **`backend/apps/teams/urls.py`**: Reordered `slug/<slug:old_slug>/` before `include(router.urls)`.
 - **`backend/apps/offers/views.py`**: Self-validation guard + hiding unvalidated offers with `404`.
+- **`backend/apps/offers/views.py` (Batch 4.4)**: Blocked regular members from setting `status=REJECTED` directly on own offers, and recorded `validated_by` / `validated_at` on `perform_create`/`perform_update` validation.
 - **`backend/apps/accounts/views.py`**: Self-rejection safeguard (400).
 - **`backend/apps/publications/views.py`**: Added `?download=1` `.bib` attachment download on BibTeX endpoints.
 - **`frontend/src/hooks/useOffers.ts` & `useEquipment.ts`**: Fixed broken TypeScript mutation signatures.
@@ -86,14 +93,14 @@
 ---
 
 ## 3. Tests & Build
-- **Backend tests:** Full suite at end of Batch 4.2: **51 passed, 0 failed**. Scoped run for Batch 4.3 (`test_publications_api.py`): **9 passed, 0 failed** (1.01s).
+- **Backend tests:** Full suite at end of Batch 4.2: **51 passed, 0 failed**. Scoped runs: Batch 4.3 (`test_publications_api.py`) **9 passed**; Batch 4.4 (`test_offers_api.py`) **5 passed, 0 failed** (0.54s).
 - **Frontend build:** Passed at end of Batch 4.2; will re-run once at the end of Batch 4.
 - **Public API smoke check**: 9/9 public endpoints returned HTTP 200 JSON.
 
 ---
 
 ## 4. Not Done Yet
-- **Batch 4 — Missing essentials (remaining):** Offer validation workflow, WeasyPrint French CV PDF, equipment photos & detail page, internal useful links for approved members.
+- **Batch 4 — Missing essentials (remaining):** WeasyPrint French CV PDF, equipment photos & detail page, internal useful links for approved members.
 - **Batch 5 — Oversight, accessibility, docs, demo data:** Director approval UI, a11y/mobile pass, `README.md`, `seed_demo_data` management command, final report.
 
 ---
@@ -107,3 +114,4 @@
 - **`Leader` / `author.member` / `supervisor_name` omit `email` and hide non-`APPROVED` users.**
 - **Known issue (not changed yet):** `settings.py` has `SOCIALACCOUNT_LOGIN_ON_GET = True`.
 - **Existing `test_litan` DB:** Run pytest with `--reuse-db`.
+- **Schema quirk noted (not changed, needs model approval):** `Team.acronym` is unique and non-null, so two teams cannot both have an empty `acronym=""`.

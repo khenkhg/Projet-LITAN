@@ -166,7 +166,25 @@
     "duration": "Durée",
     "contactSupervisor": "Contacter l'encadrant",
     "expired": "Expirée",
-    "noOffers": "Aucune offre disponible en ce moment."
+    "noOffers": "Aucune offre disponible en ce moment.",
+    "addOffer": "Proposer une offre",
+    "editOffer": "Modifier l'offre",
+    "titleField": "Titre",
+    "descriptionField": "Description",
+    "requirements": "Prérequis",
+    "saveDraft": "Enregistrer en brouillon",
+    "submitForReview": "Soumettre pour validation",
+    "validate": "Valider et publier",
+    "reject": "Rejeter",
+    "validationError": "Veuillez renseigner tous les champs obligatoires.",
+    "saveError": "Impossible d'enregistrer l'offre.",
+    "confirmDelete": "Supprimer cette offre ?",
+    "status": {
+      "draft": "Brouillon",
+      "pending_review": "En attente de validation",
+      "validated": "Validée",
+      "rejected": "Rejetée"
+    }
   },
   "links": {
     "title": "Liens utiles",

@@ -166,7 +166,25 @@
     "duration": "Duration",
     "contactSupervisor": "Contact supervisor",
     "expired": "Expired",
-    "noOffers": "No offers available at the moment."
+    "noOffers": "No offers available at the moment.",
+    "addOffer": "Submit an offer",
+    "editOffer": "Edit offer",
+    "titleField": "Title",
+    "descriptionField": "Description",
+    "requirements": "Requirements",
+    "saveDraft": "Save as draft",
+    "submitForReview": "Submit for review",
+    "validate": "Validate & publish",
+    "reject": "Reject",
+    "validationError": "Please fill in all required fields.",
+    "saveError": "Unable to save offer.",
+    "confirmDelete": "Delete this offer?",
+    "status": {
+      "draft": "Draft",
+      "pending_review": "Pending review",
+      "validated": "Validated",
+      "rejected": "Rejected"
+    }
   },
   "links": {
     "title": "Useful Links",
