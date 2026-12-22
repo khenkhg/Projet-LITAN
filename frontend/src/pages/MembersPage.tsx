@@ -65,6 +65,15 @@ export default function MembersPage() {
                   </a>
                 </p>
               )}
+
+              <div className="pt-2 mt-auto">
+                <a
+                  href={`/api/auth/profiles/${member.user.id}/cv/`}
+                  className="inline-block text-xs font-medium text-primary-700 border border-primary-600 rounded px-3 py-1 hover:bg-primary-50 transition-colors"
+                >
+                  {t('members.downloadCV')}
+                </a>
+              </div>
             </article>
           ))}
         </div>

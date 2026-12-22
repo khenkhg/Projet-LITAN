@@ -1,7 +1,7 @@
 # LITAN Website — Relay Progress Log (`docs/PROGRESS.md`)
 
 **Branch:** `Dina` (Turn 5 of 6)
-**Current status:** Batch 1, 2, 3, 4.1, 4.2, 4.3 & 4.4 (offer validation workflow) COMPLETE (scoped tests: 5 passed; full suite + frontend build deferred to end of Batch 4). Next: **Batch 4.5** (automatic French CV PDF with WeasyPrint).
+**Current status:** Batch 1, 2, 3, 4.1, 4.2, 4.3, 4.4 & 4.5 (French CV PDF with WeasyPrint) COMPLETE (scoped tests: 2 passed; full suite + frontend build deferred to end of Batch 4). Next: **Batch 4.6** (equipment photos/detail page + internal useful links).
 
 ---
 
@@ -73,6 +73,14 @@
 - `frontend/src/hooks/useOffers.ts` & `frontend/src/pages/OffersPage.tsx`: Added `submitOffer`, `validateOffer`, `rejectOffer` mutations, invalidation on write, offer submission/edit form (draft or submit for review), status & expired badges, and validate/reject buttons for team leaders and director/admin.
 - `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added offer workflow/status translation keys.
 
+### Batch 4.5 — Automatic French CV PDF (WeasyPrint)
+- `backend/apps/accounts/cv.py` *(new)*: `build_cv_context` & `render_cv_pdf` reusing `MemberProfileSerializer` + tier-filtered `MemberWork` (`include_in_cv=True`) for strict Law 18-07 compliance; embeds local photo safely via base64 `data:` URI (validated inside `MEDIA_ROOT`); blocks all external/file fetches in WeasyPrint via `_block_external_url_fetcher`.
+- `backend/apps/accounts/templates/accounts/cv_fr.html` *(new)*: Printable A4 French CV template (header, teams, contact/links, bio, research domains, publications, projects/internships/supervisions).
+- `backend/apps/accounts/views.py`: Added `GET /api/auth/profiles/<id>/cv/` (`AllowAny`, returns `application/pdf` attachment, 404 for pending/rejected).
+- `backend/apps/accounts/tests/test_cv_pdf.py` *(new)*: 2 tests verifying real `%PDF-` output, 404 on pending profile, and Law 18-07 visibility across visitor/pending/member/owner.
+- `backend/requirements.txt`: Pinned `pydyf==0.10.0` (fixes `WeasyPrint 62.3` crash with `pydyf 0.13.0`).
+- `frontend/src/pages/MembersPage.tsx` & `ProfileEditPage.tsx`: Added **Télécharger le CV (PDF)** links.
+
 ---
 
 ## 2. Extra Fixes (beyond original work list)
@@ -80,6 +88,7 @@
 - **`backend/apps/teams/urls.py`**: Reordered `slug/<slug:old_slug>/` before `include(router.urls)`.
 - **`backend/apps/offers/views.py`**: Self-validation guard + hiding unvalidated offers with `404`.
 - **`backend/apps/offers/views.py` (Batch 4.4)**: Blocked regular members from setting `status=REJECTED` directly on own offers, and recorded `validated_by` / `validated_at` on `perform_create`/`perform_update` validation.
+- **`backend/requirements.txt` (Batch 4.5)**: Pinned `pydyf==0.10.0` to fix `WeasyPrint 62.3` `AttributeError: 'super' object has no attribute 'transform'` with `pydyf 0.13.0`.
 - **`backend/apps/accounts/views.py`**: Self-rejection safeguard (400).
 - **`backend/apps/publications/views.py`**: Added `?download=1` `.bib` attachment download on BibTeX endpoints.
 - **`frontend/src/hooks/useOffers.ts` & `useEquipment.ts`**: Fixed broken TypeScript mutation signatures.
@@ -93,14 +102,14 @@
 ---
 
 ## 3. Tests & Build
-- **Backend tests:** Full suite at end of Batch 4.2: **51 passed, 0 failed**. Scoped runs: Batch 4.3 (`test_publications_api.py`) **9 passed**; Batch 4.4 (`test_offers_api.py`) **5 passed, 0 failed** (0.54s).
+- **Backend tests:** Full suite at end of Batch 4.2: **51 passed, 0 failed**. Scoped runs: Batch 4.3 (`test_publications_api.py`) **9 passed**; Batch 4.4 (`test_offers_api.py`) **5 passed**; Batch 4.5 (`test_cv_pdf.py`) **2 passed, 0 failed** (1.27s).
 - **Frontend build:** Passed at end of Batch 4.2; will re-run once at the end of Batch 4.
 - **Public API smoke check**: 9/9 public endpoints returned HTTP 200 JSON.
 
 ---
 
 ## 4. Not Done Yet
-- **Batch 4 — Missing essentials (remaining):** WeasyPrint French CV PDF, equipment photos & detail page, internal useful links for approved members.
+- **Batch 4 — Missing essentials (remaining):** Equipment photos & detail page, internal useful links for approved members.
 - **Batch 5 — Oversight, accessibility, docs, demo data:** Director approval UI, a11y/mobile pass, `README.md`, `seed_demo_data` management command, final report.
 
 ---

@@ -192,9 +192,19 @@ export default function ProfileEditPage() {
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-2">
         <h1 className="text-3xl font-bold text-gray-900">{t('members.editProfile')}</h1>
-        <Link to="/membres" className="text-sm text-primary-600 hover:underline">
-          {t('common.back')}
-        </Link>
+        <div className="flex items-center gap-3">
+          {user.id && (
+            <a
+              href={`/api/auth/profiles/${user.id}/cv/`}
+              className="px-3 py-1.5 border border-primary-600 text-primary-700 rounded text-sm font-medium hover:bg-primary-50 transition-colors"
+            >
+              {t('members.downloadCV')}
+            </a>
+          )}
+          <Link to="/membres" className="text-sm text-primary-600 hover:underline">
+            {t('common.back')}
+          </Link>
+        </div>
       </div>
       <p className="text-sm text-gray-600 mb-6">{t('profile.privacyHint')}</p>
 

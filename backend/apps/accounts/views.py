@@ -1,11 +1,14 @@
 from django.contrib.auth import logout
+from django.http import HttpResponse
 from django.utils import timezone
+from rest_framework.decorators import action
 from rest_framework.views import APIView
 from rest_framework.viewsets import ReadOnlyModelViewSet, ModelViewSet
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 from rest_framework import status
 
+from .cv import render_cv_pdf
 from .models import User, MemberProfile, AccountStatus
 from .permissions import IsApprovedMember, IsDirectorOrAdmin, IsOwnerOrDirectorOrAdmin
 from .serializers import PublicUserSerializer, AdminUserSerializer, MemberProfileSerializer
@@ -111,11 +114,23 @@ class MemberProfileViewSet(ModelViewSet):
     owner_field = "user"
 
     def get_permissions(self):
-        if self.action in ("list", "retrieve"):
+        if self.action in ("list", "retrieve", "cv"):
             return [AllowAny()]
         if self.action in ("update", "partial_update"):
             return [IsApprovedMember(), IsOwnerOrDirectorOrAdmin()]
         return [IsDirectorOrAdmin()]
+
+    @action(detail=True, methods=["get"], url_path="cv")
+    def cv(self, request, pk=None):
+        """
+        Generate and download the member's French CV as PDF (WeasyPrint),
+        strictly respecting Law 18-07 per-field and per-work visibility.
+        """
+        profile = self.get_object()
+        pdf_bytes = render_cv_pdf(profile, request)
+        response = HttpResponse(pdf_bytes, content_type="application/pdf")
+        response["Content-Disposition"] = f'attachment; filename="cv-{profile.slug}.pdf"'
+        return response
 
 
 class PendingAccountsView(APIView):
