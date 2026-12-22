@@ -111,6 +111,7 @@
 - **`frontend/src/components/layout/Header.tsx`**: Added `/actualites` to `NAV_ITEMS`, `whitespace-nowrap` on nav links, and FR/EN switcher inside mobile menu.
 - **`frontend/src/services/api.ts`**: Deleted default `Content-Type: application/json` header when request body is `FormData` so photo uploads send a proper multipart boundary.
 - **`backend/apps/equipment/admin.py` (Batch 4.6)**: Attached `EquipmentPhotoAdminForm` calling `validate_image_upload` so image uploads via Django Admin are validated as well as DRF uploads.
+- **`docker-compose.yml` & `frontend/nginx.conf` (post-Batch 4.6 media/cache fix)**: Mounted existing `backend_media` volume read-only into `frontend` (`/usr/share/nginx/media:ro`), served `/media/` directly via Nginx (`alias`, `autoindex off`, `X-Content-Type-Options: nosniff`) so media also works when `DEBUG=False`, and added `Cache-Control: no-cache` on `location /` so browsers revalidate `index.html` after rebuilds.
 
 ---
 

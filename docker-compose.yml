@@ -44,6 +44,8 @@ services:
       dockerfile: Dockerfile
     container_name: litan_frontend
     restart: unless-stopped
+    volumes:
+      - backend_media:/usr/share/nginx/media:ro
     ports:
       - "80:80"
     depends_on:
