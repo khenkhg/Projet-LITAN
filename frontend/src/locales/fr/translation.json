@@ -75,6 +75,21 @@
       "private": "Privé"
     }
   },
+  "profile": {
+    "privacyHint": "Choisissez qui peut voir chaque information (loi n° 18-07) : public, membres connectés ou privé.",
+    "visibilityLabel": "Visibilité",
+    "photo": "Photo de profil",
+    "photoHint": "Formats acceptés : JPEG, PNG ou WebP.",
+    "office": "Bureau",
+    "orcid": "ORCID iD",
+    "googleScholar": "Google Scholar",
+    "researchGate": "ResearchGate",
+    "linkedin": "LinkedIn",
+    "website": "Site personnel",
+    "loginRequired": "Vous devez être connecté avec votre compte @estin.dz pour modifier votre profil.",
+    "saveSuccess": "Profil enregistré avec succès.",
+    "saveError": "Impossible d'enregistrer le profil."
+  },
   "teams": {
     "title": "Équipes de recherche",
     "leader": "Responsable",

@@ -223,6 +223,19 @@ class TestMemberProfileVisibility:
         api_client.force_login(users["approved"])
         assert api_client.delete(url).status_code == 403
 
+    def test_owner_can_change_visibility_and_it_applies_immediately(self, api_client, users):
+        url = reverse("profile-detail", args=[users["approved"].id])
+        api_client.force_login(users["approved"])
+        res = api_client.patch(url, {"bio_visibility": VisibilityLevel.PRIVATE}, format="json")
+        assert res.status_code == 200
+        assert res.data["bio_visibility"] == VisibilityLevel.PRIVATE
+
+        # Visitor and other approved member no longer see bio
+        api_client.logout()
+        assert "bio" not in api_client.get(url).data
+        api_client.force_login(users["other"])
+        assert "bio" not in api_client.get(url).data
+
 
 @pytest.mark.django_db
 class TestAccountApprovalPermissions:

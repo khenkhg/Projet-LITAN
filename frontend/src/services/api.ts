@@ -23,11 +23,14 @@ export const api = axios.create({
   },
 })
 
-// Request interceptor: attach CSRF token if present
+// Request interceptor: attach CSRF token if present & let browser set multipart boundary for FormData
 api.interceptors.request.use((config) => {
   const csrfToken = getCookie('csrftoken')
   if (csrfToken && config.headers) {
     config.headers['X-CSRFToken'] = csrfToken
+  }
+  if (config.data instanceof FormData && config.headers) {
+    delete config.headers['Content-Type']
   }
   return config
 })

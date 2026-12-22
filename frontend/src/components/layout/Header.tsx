@@ -84,9 +84,13 @@ export default function Header() {
                     ⏳ {t('auth.pendingBadge')}
                   </Link>
                 ) : (
-                  <span className="text-sm font-medium text-gray-700 truncate max-w-[150px]">
+                  <Link
+                    to="/mon-profil"
+                    className="text-sm font-medium text-gray-700 hover:text-primary-700 truncate max-w-[150px]"
+                    title={t('nav.myProfile')}
+                  >
                     {user.first_name || user.email}
-                  </span>
+                  </Link>
                 )}
                 <button
                   type="button"
@@ -185,6 +189,15 @@ export default function Header() {
                       </span>
                     )}
                   </div>
+                  {!isPending && (
+                    <Link
+                      to="/mon-profil"
+                      onClick={() => setMobileOpen(false)}
+                      className="px-3 py-2 text-sm text-gray-700 font-medium hover:bg-gray-50 rounded"
+                    >
+                      {t('nav.myProfile')}
+                    </Link>
+                  )}
                   <button
                     type="button"
                     onClick={() => {

@@ -1,7 +1,7 @@
 # LITAN Website — Relay Progress Log (`docs/PROGRESS.md`)
 
 **Branch:** `Dina` (Turn 5 of 6)
-**Current status:** Batch 1, Batch 2 & Batch 3 COMPLETE and verified (48 backend tests passed, frontend build passed). Starting **Batch 4** one sub-step at a time.
+**Current status:** Batch 1, Batch 2, Batch 3 & Batch 4.1 (profile editing + visibility) COMPLETE (49 backend tests passed, frontend build passed). Next: **Batch 4.2** (publications add/edit + filters).
 
 ---
 
@@ -44,6 +44,14 @@
 - Added 4 tests: `lab_settings/tests/test_lab_settings.py`, `teams` safe leader/unapproved leader tests, `publications` authors/teams test.
 - Verified all 9 public API endpoints return HTTP 200 JSON (`/api/lab-settings/`, `/api/teams/`, `/api/auth/profiles/`, `/api/news/`, `/api/publications/`, `/api/equipment/`, `/api/offers/`, `/api/useful-links/`, `/api/auth/me/`).
 
+### Batch 4.1 — Profile Editing with Per-Field Visibility (Law 18-07)
+- `frontend/src/hooks/useMembers.ts`: Added `VisibilityLevel`, visibility fields on `MemberProfile`, and `useMyProfile(userId)` (`GET` & `PATCH /auth/profiles/<id>/`).
+- `frontend/src/pages/ProfileEditPage.tsx` *(new)*: Full member profile edit form with photo upload + per-field Law 18-07 visibility selectors (`public` / `internal` / `private`) for photo, bio, research domains, contact email, phone, office, and external links.
+- `frontend/src/App.tsx`: Added `/mon-profil` route.
+- `frontend/src/components/layout/Header.tsx`: Linked approved user's name / mobile menu entry to `/mon-profil`.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `profile.*` translation keys.
+- `backend/apps/accounts/tests/test_permissions_privacy.py`: Added `test_owner_can_change_visibility_and_it_applies_immediately`.
+
 ---
 
 ## 2. Extra Fixes (beyond original work list)
@@ -58,18 +66,19 @@
 - **`frontend/src/hooks/useUsefulLinks.ts`**: Aligned `UsefulLink` interface with `UsefulLinkSerializer` (`category`, `description`, `order`; removed non-existent `created_at`) and changed `retry: true` to `retry: 1`.
 - **`frontend/src/pages/LinksPage.tsx`**: Removed duplicate error message, guarded empty/list states with `!isLoading && !error`, displayed `category` and `is_internal` badges.
 - **`frontend/src/components/layout/Header.tsx`**: Added `/actualites` to `NAV_ITEMS`, `whitespace-nowrap` on nav links, and FR/EN switcher inside mobile menu.
+- **`frontend/src/services/api.ts`**: Deleted default `Content-Type: application/json` header when request body is `FormData` so photo uploads send a proper multipart boundary.
 
 ---
 
 ## 3. Tests & Build
-- **Backend tests** (`docker compose exec -T backend pytest --reuse-db`): **48 passed, 0 failed** (8 warnings).
+- **Backend tests** (`docker compose exec -T backend pytest --reuse-db`): **49 passed, 0 failed** (8 warnings).
 - **Frontend build** (`docker compose build frontend`): **Passed** (`tsc && vite build`, exit code 0).
 - **Public API smoke check**: 9/9 public endpoints returned HTTP 200 JSON.
 
 ---
 
 ## 4. Not Done Yet
-- **Batch 4 — Missing essentials:** Profile editing + visibility UI, publication manual add/edit + filters (team, author, year, type), real Crossref DOI import, offer validation workflow, WeasyPrint French CV PDF, equipment photos & detail page, internal useful links for approved members.
+- **Batch 4 — Missing essentials (remaining):** Publication manual add/edit + filters (team, author, year, type), real Crossref DOI import, offer validation workflow, WeasyPrint French CV PDF, equipment photos & detail page, internal useful links for approved members.
 - **Batch 5 — Oversight, accessibility, docs, demo data:** Director approval UI, a11y/mobile pass, `README.md`, `seed_demo_data` management command, final report.
 
 ---
