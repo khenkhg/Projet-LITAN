@@ -1,13 +1,17 @@
 from django.contrib.auth import logout
+from django.http import HttpResponse
+from django.utils import timezone
+from rest_framework.decorators import action
 from rest_framework.views import APIView
 from rest_framework.viewsets import ReadOnlyModelViewSet, ModelViewSet
 from rest_framework.response import Response
-from rest_framework import permissions
 from rest_framework.permissions import AllowAny
-from .models import User, MemberProfile, AccountStatus
-from .permissions import IsApprovedMember
 from rest_framework import status
-from .serializers import UserSerializer, MemberProfileSerializer
+
+from .cv import render_cv_pdf
+from .models import User, MemberProfile, AccountStatus
+from .permissions import IsApprovedMember, IsDirectorOrAdmin, IsOwnerOrDirectorOrAdmin
+from .serializers import PublicUserSerializer, AdminUserSerializer, MemberProfileSerializer
 
 
 class CurrentUserView(APIView):
@@ -29,7 +33,6 @@ class CurrentUserView(APIView):
                 }
             )
 
-        # Check if user leads any team
         is_team_leader = user.led_teams.exists()
         profile_slug = None
         if hasattr(user, "profile") and user.profile:
@@ -84,58 +87,128 @@ class MemberAreaCheckView(APIView):
 
 
 class UserViewSet(ReadOnlyModelViewSet):
-    queryset = User.objects.filter(status=AccountStatus.APPROVED)
-    serializer_class = UserSerializer
-    permission_classes = [permissions.AllowAny]
+    """
+    Public read-only list of APPROVED lab members with strictly public fields.
+    PENDING and REJECTED accounts are never returned.
+    """
+
+    queryset = User.objects.filter(status=AccountStatus.APPROVED).order_by("last_name", "first_name")
+    serializer_class = PublicUserSerializer
+    permission_classes = [AllowAny]
 
 
 class MemberProfileViewSet(ModelViewSet):
-    queryset = MemberProfile.objects.filter(user__status=AccountStatus.APPROVED)
+    """
+    Profiles of APPROVED members only.
+    - Read: public, filtered per-field according to viewer tier (Law 18-07).
+    - Update: owner (approved) or director/admin.
+    - Create/Delete: director/admin only.
+    """
+
+    queryset = (
+        MemberProfile.objects.select_related("user")
+        .filter(user__status=AccountStatus.APPROVED)
+        .order_by("user__last_name", "user__first_name")
+    )
     serializer_class = MemberProfileSerializer
+    owner_field = "user"
+
+    def get_permissions(self):
+        if self.action in ("list", "retrieve", "cv"):
+            return [AllowAny()]
+        if self.action in ("update", "partial_update"):
+            return [IsApprovedMember(), IsOwnerOrDirectorOrAdmin()]
+        return [IsDirectorOrAdmin()]
+
+    @action(detail=True, methods=["get"], url_path="cv")
+    def cv(self, request, pk=None):
+        """
+        Generate and download the member's French CV as PDF (WeasyPrint),
+        strictly respecting Law 18-07 per-field and per-work visibility.
+        """
+        profile = self.get_object()
+        pdf_bytes = render_cv_pdf(profile, request)
+        response = HttpResponse(pdf_bytes, content_type="application/pdf")
+        response["Content-Disposition"] = f'attachment; filename="cv-{profile.slug}.pdf"'
+        return response
 
 
 class PendingAccountsView(APIView):
+    """
+    Lists accounts awaiting approval. Reserved exclusively for Director / Site Admin.
+    """
+
+    permission_classes = [IsDirectorOrAdmin]
+
     def get(self, request):
-        pending = User.objects.filter(status=AccountStatus.PENDING)
-        data = [
-            {
-                "id": u.id,
-                "email": u.email,
-                "first_name": u.first_name,
-                "last_name": u.last_name,
-                "status": u.status,
-                "is_approved": u.is_approved,
-            }
-            for u in pending
-        ]
-        return Response(data)
+        pending = User.objects.filter(status=AccountStatus.PENDING).order_by("-date_joined")
+        serializer = AdminUserSerializer(pending, many=True)
+        return Response(serializer.data)
 
 
 class ApproveAccountView(APIView):
+    """
+    Approves a pending/rejected account and records approval audit trail.
+    Reserved exclusively for Director / Site Admin.
+    """
+
+    permission_classes = [IsDirectorOrAdmin]
+
     def post(self, request, pk):
         try:
             user = User.objects.get(pk=pk)
-            user.status = AccountStatus.APPROVED
-            user.is_approved = True
-            user.save()
-            return Response({"detail": "Compte approuvé avec succès."})
         except User.DoesNotExist:
             return Response(
                 {"detail": "Utilisateur introuvable."},
                 status=status.HTTP_404_NOT_FOUND,
             )
+
+        user.status = AccountStatus.APPROVED
+        user.approved_by = request.user
+        user.approved_at = timezone.now()
+        user.save(update_fields=["status", "approved_by", "approved_at"])
+        return Response(
+            {
+                "detail": "Compte approuvé avec succès.",
+                "status": user.status,
+                "approved_by": request.user.id,
+                "approved_at": user.approved_at,
+            }
+        )
 
 
 class RejectAccountView(APIView):
+    """
+    Rejects a user account and records decision audit trail.
+    Reserved exclusively for Director / Site Admin.
+    """
+
+    permission_classes = [IsDirectorOrAdmin]
+
     def post(self, request, pk):
         try:
             user = User.objects.get(pk=pk)
-            user.status = AccountStatus.REJECTED
-            user.is_approved = False
-            user.save()
-            return Response({"detail": "Compte rejeté."})
         except User.DoesNotExist:
             return Response(
                 {"detail": "Utilisateur introuvable."},
                 status=status.HTTP_404_NOT_FOUND,
             )
+
+        if user.id == request.user.id:
+            return Response(
+                {"detail": "Vous ne pouvez pas rejeter votre propre compte."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        user.status = AccountStatus.REJECTED
+        user.approved_by = request.user
+        user.approved_at = timezone.now()
+        user.save(update_fields=["status", "approved_by", "approved_at"])
+        return Response(
+            {
+                "detail": "Compte rejeté.",
+                "status": user.status,
+                "approved_by": request.user.id,
+                "approved_at": user.approved_at,
+            }
+        )

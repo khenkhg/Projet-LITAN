@@ -1,6 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
 import api from '@/services/api'
 
+export interface TeamLeader {
+  id: number
+  first_name: string
+  last_name: string
+  full_name: string
+  slug: string | null
+}
+
 export interface Team {
   id: number
   name: string
@@ -8,13 +16,7 @@ export interface Team {
   acronym: string | null
   description: string
   research_axes: string[]
-  leader: {
-    id: number
-    first_name: string
-    last_name: string
-    email: string
-    slug: string
-  } | null
+  leader: TeamLeader | null
   created_at: string
   updated_at: string
 }
@@ -26,14 +28,9 @@ export function useTeams() {
       const response = await api.get('/teams/')
       return response.data.results
     },
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    retry: true,
+    staleTime: 1000 * 60 * 5,
+    retry: 1,
   })
 
-  return {
-    teams,
-    isLoading,
-    error,
-    isFetching,
-  }
+  return { teams, isLoading, error, isFetching }
 }

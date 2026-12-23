@@ -3,10 +3,26 @@ from .models import MemberWork
 
 
 class MemberWorkSerializer(serializers.ModelSerializer):
+    """Serializer aligned with the real MemberWork model fields."""
+
     class Meta:
         model = MemberWork
         fields = [
-            "id", "title", "description", "date", "type",
-            "member", "order", "created_at", "updated_at",
+            "id",
+            "member",
+            "category",
+            "title",
+            "description",
+            "role",
+            "status",
+            "start_date",
+            "end_date",
+            "institution_or_partner",
+            "include_in_cv",
+            "visibility",
+            "order",
         ]
-        read_only_fields = ["id", "created_at", "updated_at"]
+        read_only_fields = ["id"]
+        extra_kwargs = {
+            "member": {"required": False},
+        }

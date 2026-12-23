@@ -1,0 +1,155 @@
+# LITAN Website — Relay Progress Log (`docs/PROGRESS.md`)
+
+**Branch:** `Dina` (Turn 5 of 6)
+**Current status:** Batch 1, 2, 3, 4.1–4.6 & 5 (director approval UI, a11y/mobile pass, demo seed command, README/docs) COMPLETE. Phase 1 ("essentiel") code complete pending final team confirmations & Phase 2/3 items.
+
+---
+
+## 1. Done
+
+### Batch 1 — Security & Privacy
+- `backend/config/settings.py`: Default DRF permission changed to `apps.accounts.permissions.IsApprovedMember`.
+- `backend/apps/accounts/permissions.py`: Added `is_director_or_admin`, `is_approved_user`, `IsOwnerOrDirectorOrAdmin`.
+- `backend/apps/accounts/validators.py` *(new)*: `validate_image_upload` & `validate_file_upload`.
+- `backend/apps/accounts/serializers.py`: `PublicUserSerializer`, `AdminUserSerializer`, Law 18-07 per-field visibility filtering on `MemberProfileSerializer`, `validate_photo`.
+- `backend/apps/accounts/views.py`: Restricted `UserViewSet` & `MemberProfileViewSet`; protected `Pending`/`Approve`/`RejectAccountView` with `IsDirectorOrAdmin`; fixed read-only `user.is_approved` `AttributeError` (now sets `status`, `approved_by`, `approved_at`) + self-rejection guard.
+- `backend/apps/works/views.py`: Visibility-filtered reads (`APPROVED` only) + owner/director writes.
+- `backend/apps/offers/views.py`: `IsOfferOwnerOrTeamLeaderOrDirector` + self-validation guard.
+- `backend/apps/publications/views.py`: Explicit `IsApprovedMember` on `DOIImportView`.
+- `backend/apps/news/serializers.py`: Added `validate_image`.
+- `backend/apps/accounts/tests/test_permissions_privacy.py` *(new)*: 21 tests.
+
+### Batch 2 — Crashes & Wrong Behavior
+- `backend/apps/works/serializers.py`: Aligned `MemberWorkSerializer` with real model fields.
+- `backend/apps/publications/urls.py` & `backend/apps/teams/urls.py`: Moved custom paths before `include(router.urls)`.
+- `backend/apps/publications/views.py`: Fixed `PublicationType` import, `AllowAny` BibTeX export, valid BibTeX formatting + `?download=1`.
+- `backend/apps/offers/views.py`: Public/pending/rejected viewers only see `VALIDATED` offers with `deadline >= today`.
+- `backend/apps/teams/views.py`: `TeamSlugRedirectView` is now `AllowAny` and resolves via `TeamSlugRedirect` (HTTP 200 JSON).
+- Deleted empty root `docker-compose` file.
+- Added 13 tests across `works`, `publications`, `offers`, `teams`.
+
+### Batch 3 — Frontend / Backend Alignment & i18n
+- **Backend serializer alignment:**
+  - `backend/apps/lab_settings/views.py`: Now returns `contact_email`, `contact_phone`, `address`, `map_embed_url` alongside `name` and `presentation`.
+  - `backend/apps/teams/serializers.py`: `leader` serialized as safe public object `{id, first_name, last_name, full_name, slug}` (never `email`; `null` if leader is not `APPROVED`).
+  - `backend/apps/accounts/serializers.py`: Added read-only `teams` summary list on `MemberProfileSerializer`.
+  - `backend/apps/publications/serializers.py` & `views.py`: Added nested read-only `authors` (with safe public `member` summary, `null` if unapproved) and `team_details`, with `prefetch_related`.
+  - `backend/apps/offers/serializers.py`: Added read-only `supervisor_name` (only for `APPROVED` users) and `team_name`.
+- **Frontend hooks & pages:**
+  - New hooks: `useNews.ts`, `useLabSettings.ts`.
+  - Aligned hooks: `useMembers.ts` (now fetches `/auth/profiles/`), `useTeams.ts` (`leader` object), `usePublications.ts` (`authors`, `team_details`), `useOffers.ts` (`supervisor: number | null`, `supervisor_name`, `team_name`, fixed `updateOffer` TS signature), `useEquipment.ts` (fixed `specifications` type & `updateEquipment` TS signature).
+  - Updated pages: `HomePage.tsx` (fetches latest 3 news & 5 publications, uses `<Link>`), `NewsPage.tsx` *(new)* + `/actualites` route in `App.tsx`, `LaboratoryPage.tsx` (fetches `/lab-settings/`), `ContactPage.tsx` (fetches `/lab-settings/`), `MembersPage.tsx` (uses `MemberProfile`, gracefully omits hidden fields), `TeamsPage.tsx` (shows leader, axes), `PublicationsPage.tsx` (shows authors, teams, translated type, BibTeX download links), `OffersPage.tsx` (translated type, `mailto:` contact link), `EquipmentPage.tsx` (renders specifications dict).
+  - Updated layout & i18n: `Header.tsx`, `Footer.tsx` (dynamic lab name/address/email), `locales/fr/translation.json` & `locales/en/translation.json` (added missing keys, no hard-coded text).
+  - Final Batch 3 cleanup: `useUsefulLinks.ts` aligned with real serializer fields (`category`, `description`, `order`, removed bogus `created_at`, changed `retry: true` → `retry: 1`), `LinksPage.tsx` (removed duplicate error block, added loading/error guards, rendered `category` & `is_internal` badge), `Header.tsx` (added `/actualites` to `NAV_ITEMS`, `whitespace-nowrap`, and mobile FR/EN language switcher).
+- Added 4 tests: `lab_settings/tests/test_lab_settings.py`, `teams` safe leader/unapproved leader tests, `publications` authors/teams test.
+- Verified all 9 public API endpoints return HTTP 200 JSON (`/api/lab-settings/`, `/api/teams/`, `/api/auth/profiles/`, `/api/news/`, `/api/publications/`, `/api/equipment/`, `/api/offers/`, `/api/useful-links/`, `/api/auth/me/`).
+
+### Batch 4.1 — Profile Editing with Per-Field Visibility (Law 18-07)
+- `frontend/src/hooks/useMembers.ts`: Added `VisibilityLevel`, visibility fields on `MemberProfile`, and `useMyProfile(userId)` (`GET` & `PATCH /auth/profiles/<id>/`).
+- `frontend/src/pages/ProfileEditPage.tsx` *(new)*: Full member profile edit form with photo upload + per-field Law 18-07 visibility selectors (`public` / `internal` / `private`) for photo, bio, research domains, contact email, phone, office, and external links.
+- `frontend/src/App.tsx`: Added `/mon-profil` route.
+- `frontend/src/components/layout/Header.tsx`: Linked approved user's name / mobile menu entry to `/mon-profil`.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `profile.*` translation keys.
+- `backend/apps/accounts/tests/test_permissions_privacy.py`: Added `test_owner_can_change_visibility_and_it_applies_immediately`.
+
+### Batch 4.2 — Publications: Manual Add/Edit, Filters & Author/Team Linking
+- `backend/apps/publications/serializers.py`: Added `PublicationAuthorWriteSerializer` + write-only `authors_data` on `PublicationSerializer`; atomic author replacement on update; auto-snapshot of linked authors' active teams on creation when `teams` is omitted; whitespace DOI normalized to `None`.
+- `backend/apps/publications/views.py`: Converted `PublicationViewSet` to `ModelViewSet` with `CanEditPublication` (creator, linked member author, or director/admin); added `_filter_publications` supporting `?team=`, `?author=`, `?year=`, `?type=` on both list and BibTeX list export.
+- `backend/apps/publications/tests/test_publications_api.py`: Added CRUD + permission + team-snapshot + filter + filtered-BibTeX tests (2 new test methods).
+- `frontend/src/hooks/usePublications.ts`: Added `PublicationFilters`, `buildPublicationQuery`, and create/update/delete mutations.
+- `frontend/src/pages/PublicationsPage.tsx`: Added filter bar (team, author, year, type, reset, filtered BibTeX export link) and manual add/edit/delete form for approved members (dynamic ordered authors linked to lab members + team checkboxes).
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added publication form/filter translation keys.
+
+### Batch 4.3 — Real Crossref DOI Import
+- `backend/apps/publications/crossref.py` *(new)*: ISO DOI normalization/validation (prevents SSRF/path traversal), Crossref API client (`requests`, 8s timeout, polite User-Agent), metadata mapping (title, type, year/date, venue, volume, issue, pages, url, JATS-stripped abstract, authors).
+- `backend/apps/publications/views.py`: Updated `DOIImportView` to call `fetch_crossref_work`, skip duplicates case-insensitively, cap batches at 20 DOIs, match unique approved lab members by name, snapshot active teams, and return `created_publications`.
+- `backend/apps/publications/tests/test_publications_api.py`: Added 2 mocked Crossref tests (import + team snapshot + duplicate skip, 404 + invalid DOI rejection).
+- `frontend/src/hooks/usePublications.ts` & `frontend/src/pages/PublicationsPage.tsx`: Added `importDOIs` mutation and inline **Importer via DOI** form with per-DOI status feedback.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added DOI import translation keys.
+
+### Batch 4.4 — Offer Validation Workflow
+- `backend/apps/offers/views.py`: Blocked non-leaders from setting `REJECTED` or `VALIDATED` directly; recorded `validated_by` & `validated_at` on validation; added explicit `POST /api/offers/{id}/submit/`, `validate/`, and `reject/` actions (enforcing team leader of offer's team or director/admin).
+- `backend/apps/offers/tests/test_offers_api.py`: Added `test_submit_validate_and_reject_workflow` covering visitor, pending, owner, other team's leader, owning team leader, and director.
+- `frontend/src/hooks/useOffers.ts` & `frontend/src/pages/OffersPage.tsx`: Added `submitOffer`, `validateOffer`, `rejectOffer` mutations, invalidation on write, offer submission/edit form (draft or submit for review), status & expired badges, and validate/reject buttons for team leaders and director/admin.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added offer workflow/status translation keys.
+
+### Batch 4.5 — Automatic French CV PDF (WeasyPrint)
+- `backend/apps/accounts/cv.py` *(new)*: `build_cv_context` & `render_cv_pdf` reusing `MemberProfileSerializer` + tier-filtered `MemberWork` (`include_in_cv=True`) for strict Law 18-07 compliance; embeds local photo safely via base64 `data:` URI (validated inside `MEDIA_ROOT`); blocks all external/file fetches in WeasyPrint via `_block_external_url_fetcher`.
+- `backend/apps/accounts/templates/accounts/cv_fr.html` *(new)*: Printable A4 French CV template (header, teams, contact/links, bio, research domains, publications, projects/internships/supervisions).
+- `backend/apps/accounts/views.py`: Added `GET /api/auth/profiles/<id>/cv/` (`AllowAny`, returns `application/pdf` attachment, 404 for pending/rejected).
+- `backend/apps/accounts/tests/test_cv_pdf.py` *(new)*: 2 tests verifying real `%PDF-` output, 404 on pending profile, and Law 18-07 visibility across visitor/pending/member/owner.
+- `backend/requirements.txt`: Pinned `pydyf==0.10.0` (fixes `WeasyPrint 62.3` crash with `pydyf 0.13.0`).
+- `frontend/src/pages/MembersPage.tsx` & `ProfileEditPage.tsx`: Added **Télécharger le CV (PDF)** links.
+
+### Batch 4.6 — Equipment Photos, Detail Page & Internal Useful Links
+- `backend/apps/equipment/serializers.py`: Added `EquipmentPhotoSerializer` (using `validate_image_upload`) and exposed read-only nested `photos` on `EquipmentSerializer`.
+- `backend/apps/equipment/views.py`: Added `prefetch_related("photos")` on `EquipmentViewSet.get_queryset()`.
+- `backend/apps/equipment/admin.py`: Added `EquipmentPhotoAdminForm` enforcing `validate_image_upload` on uploads done through Django Admin (no model/migration changes).
+- `backend/apps/useful_links/views.py`: Updated `UsefulLinkViewSet.get_queryset()` to return all links to approved members (`is_approved_user`) and only `is_internal=False` to visitors, pending, and rejected users.
+- `backend/apps/equipment/tests/test_equipment_api.py` *(new)*: 2 tests verifying ordered `photos` in list/detail responses and upload validation (valid PNG, invalid extension, fake image content, oversized file, admin form).
+- `backend/apps/useful_links/tests/test_useful_links_api.py` *(new)*: 1 test verifying internal links are hidden (and 404 on detail) for visitor/pending/rejected and visible to approved members.
+- `frontend/src/hooks/useEquipment.ts`: Added `EquipmentPhoto` type, `photos` on `Equipment`, and `useEquipmentItem(id)`.
+- `frontend/src/pages/EquipmentPage.tsx`: Displayed primary photo thumbnail, operational/unavailable badge, and link to `/equipements/:id`.
+- `frontend/src/pages/EquipmentDetailPage.tsx` *(new)* & `frontend/src/App.tsx`: Added equipment detail page with photo gallery, description, category, location, status badge, specifications table, and booking placeholder.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `equipment.*` translation keys.
+
+### Batch 5 — Director Approval UI, Accessibility/Mobile Pass, Demo Seed & Docs
+- `frontend/src/hooks/useAdminAccounts.ts` *(new)* & `frontend/src/pages/DirectorAccountsPage.tsx` *(new)*: Director/admin UI (`/direction/comptes`) consuming `GET /api/auth/pending/`, `POST /api/auth/approve/<pk>/`, and `POST /api/auth/reject/<pk>/` with access guard, confirmation before rejection, and `role="status"`/`role="alert"` feedback.
+- `frontend/src/App.tsx` & `frontend/src/components/layout/Header.tsx`: Added `/direction/comptes` route and link (shown only to approved directors/site admins) in desktop auth controls and mobile drawer; added active-state styling and `aria-pressed` on desktop and mobile FR/EN buttons; added `aria-hidden="true"` on decorative hourglass icon.
+- `frontend/src/components/layout/AppShell.tsx`, `frontend/src/index.css`, `frontend/src/pages/MembersPage.tsx`, `frontend/src/pages/PendingApprovalPage.tsx`: Translated skip-to-content link, synced `<html lang>` with `i18n.language`, added `tabIndex={-1}` on `<main>`, added global `focus-visible` outline (`outline outline-2 outline-offset-2 outline-primary-600`), and marked decorative avatars/emojis `aria-hidden="true"`.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `nav.skipToContent`, `nav.directorAccounts`, and `director.*` translation keys.
+- `backend/apps/accounts/management/commands/seed_demo_data.py` *(new)*: Idempotent management command (no migration) creating lab settings, 2 teams, 2 publications with authors, 2 equipment items with placeholder PNG photos, 2 news items, 3 offers (validated, pending review, expired), 3 useful links (2 public, 1 internal), and 3 test accounts (`membre.demo@estin.dz`, `responsable.demo@estin.dz`, `directeur.demo@estin.dz`); refuses `DEBUG=False` without `--force`.
+- `backend/apps/accounts/tests/test_seed_demo_data.py` *(new)*: 2 tests checking `DEBUG=False` refusal and idempotent execution creating all expected records and 3 accounts.
+- `README.md`: Removed unverified `Nâama` reference (kept only `LITAN` per `cahier_des_charges.pdf`), switched to `docker compose` v2, documented `seed_demo_data`, `pytest`, frontend build, and routes.
+
+---
+
+## 2. Extra Fixes (beyond original work list)
+- **CRITICAL — `backend/apps/publications/serializers.py`**: Removed `depth = 1` (leaked `User.password` hash and `email` to visitors).
+- **`backend/apps/teams/urls.py`**: Reordered `slug/<slug:old_slug>/` before `include(router.urls)`.
+- **`backend/apps/offers/views.py`**: Self-validation guard + hiding unvalidated offers with `404`.
+- **`backend/apps/offers/views.py` (Batch 4.4)**: Blocked regular members from setting `status=REJECTED` directly on own offers, and recorded `validated_by` / `validated_at` on `perform_create`/`perform_update` validation.
+- **`backend/requirements.txt` (Batch 4.5)**: Pinned `pydyf==0.10.0` to fix `WeasyPrint 62.3` `AttributeError: 'super' object has no attribute 'transform'` with `pydyf 0.13.0`.
+- **`backend/apps/accounts/views.py`**: Self-rejection safeguard (400).
+- **`backend/apps/publications/views.py`**: Added `?download=1` `.bib` attachment download on BibTeX endpoints.
+- **`frontend/src/hooks/useOffers.ts` & `useEquipment.ts`**: Fixed broken TypeScript mutation signatures.
+- **`frontend/src/pages/PublicationsPage.tsx` & `OffersPage.tsx`**: Fixed `t('publications.type')` / `t('offers.type')` (were objects, not strings) by adding `typeLabel` keys and looking up `t('...type.<value>')`.
+- **`frontend/src/components/layout/Header.tsx` & `Footer.tsx`**: Replaced hard-coded strings (`"Laboratoire LITAN"`, `"Navigation principale"`, `"Navigation rapide"`, `"ESTIN, Béjaïa..."`) with translation keys.
+- **`frontend/src/hooks/useUsefulLinks.ts`**: Aligned `UsefulLink` interface with `UsefulLinkSerializer` (`category`, `description`, `order`; removed non-existent `created_at`) and changed `retry: true` to `retry: 1`.
+- **`frontend/src/pages/LinksPage.tsx`**: Removed duplicate error message, guarded empty/list states with `!isLoading && !error`, displayed `category` and `is_internal` badges.
+- **`frontend/src/components/layout/Header.tsx`**: Added `/actualites` to `NAV_ITEMS`, `whitespace-nowrap` on nav links, and FR/EN switcher inside mobile menu.
+- **`frontend/src/services/api.ts`**: Deleted default `Content-Type: application/json` header when request body is `FormData` so photo uploads send a proper multipart boundary.
+- **`backend/apps/equipment/admin.py` (Batch 4.6)**: Attached `EquipmentPhotoAdminForm` calling `validate_image_upload` so image uploads via Django Admin are validated as well as DRF uploads.
+- **`docker-compose.yml` & `frontend/nginx.conf` (post-Batch 4.6 media/cache fix)**: Mounted existing `backend_media` volume read-only into `frontend` (`/usr/share/nginx/media:ro`), served `/media/` directly via Nginx (`alias`, `autoindex off`, `X-Content-Type-Options: nosniff`) so media also works when `DEBUG=False`, and added `Cache-Control: no-cache` on `location /` so browsers revalidate `index.html` after rebuilds.
+- **`frontend/src/components/layout/AppShell.tsx` (Batch 5)**: Replaced hard-coded French skip-link text with `t('nav.skipToContent')` and synced `document.documentElement.lang` with the active FR/EN language.
+- **`frontend/src/components/layout/Header.tsx` (Batch 5)**: Added active-state highlight and `aria-pressed` on the desktop FR/EN switcher buttons to match the mobile menu.
+
+---
+
+## 3. Tests & Build
+- **Backend tests:** Full suite at end of Batch 5: **61 passed, 0 failed** (8 warnings, 5.17s). Includes 2 new tests in `accounts/tests/test_seed_demo_data.py`.
+- **Frontend build:** `docker compose build frontend` **passed** at end of Batch 5 (including `tsc && vite build`, 9.8s).
+- **Public API smoke check**: 9/9 public endpoints returned HTTP 200 JSON (verified at end of Batch 3); `/api/equipment/`, `/api/equipment/1/`, and `/media/equipment/photos/photo-test_MUYu1hs.png` verified HTTP 200 after Nginx media mount fix.
+
+---
+
+## 4. Not Done Yet
+- **Phase 1 remaining confirmations / items not built here:**
+  - Confirm official full expansion of **LITAN** with the team (not spelled out in `docs/cahier_des_charges.pdf`; previously `README.md` said `Nâama` while `frontend/src/locales/fr/translation.json` line 32 says `"Laboratoire d'Informatique et Technologies Avancées du Numérique"` — kept only `LITAN` in `README.md`).
+  - Manual visual check of `/direction/comptes`, mobile drawer, and keyboard navigation in a live browser (not performed here).
+  - Phase 1 member-facing CRUD UIs not yet built as dedicated pages (still manageable via Django Admin / API): team page editor for team leaders, member works (`MemberWork`) UI on `/mon-profil`, news publishing UI for team leaders/directors.
+  - Known issue (not changed): `settings.py` has `SOCIALACCOUNT_LOGIN_ON_GET = True`.
+  - Phase 2/3 items (out of scope for Phase 1): events calendar, research project pages, global search, multiple CV templates & English CV, ORCID import, external associate account workflow, online offer applications, dashboard/stats, annual PDF report, deployment guide/user guides/"note de choix".
+
+---
+
+## 5. Known Bugs / Decisions (for "note de choix")
+- **Upload validators in serializers (not models):** No DB migrations needed.
+- **Disallowed profile fields omitted (not `null`):** Strict Law 18-07 compliance.
+- **Pending/rejected authenticated users treated as visitors:** Never receive `internal` data.
+- **`TeamSlugRedirectView` returns HTTP 200 JSON:** Matches docstring contract for SPA routing.
+- **`BibtexListExportView` empty returns 200 `{"bibtex": ""}`.**
+- **`Leader` / `author.member` / `supervisor_name` omit `email` and hide non-`APPROVED` users.**
+- **Known issue (not changed yet):** `settings.py` has `SOCIALACCOUNT_LOGIN_ON_GET = True`.
+- **Existing `test_litan` DB:** Run pytest with `--reuse-db`.
+- **Schema quirk noted (not changed, needs model approval):** `Team.acronym` is unique and non-null, so two teams cannot both have an empty `acronym=""`.

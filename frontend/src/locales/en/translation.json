@@ -1,15 +1,22 @@
 {
   "nav": {
+    "brand": "LITAN Laboratory",
+    "mainNavigation": "Main navigation",
+    "mobileNavigation": "Mobile navigation",
+    "languageLabel": "Change language",
     "home": "Home",
     "laboratory": "Laboratory",
     "teams": "Teams",
     "members": "Members",
+    "news": "News",
     "publications": "Publications",
     "equipment": "Equipment",
     "offers": "Offers",
     "links": "Useful Links",
     "contact": "Contact",
     "myProfile": "My Profile",
+    "directorAccounts": "Account approval",
+    "skipToContent": "Skip to main content",
     "admin": "Administration",
     "logout": "Log out",
     "login": "Log in",
@@ -17,6 +24,8 @@
     "closeMenu": "Close menu"
   },
   "footer": {
+    "quickLinks": "Quick Links",
+    "shortAddress": "ESTIN, Béjaïa 06000, Algeria",
     "rights": "© {{year}} LITAN Laboratory – ESTIN. All rights reserved.",
     "address": "Higher School of Computer Science and Digital Technology, Béjaïa, Algeria"
   },
@@ -27,6 +36,15 @@
     "latestPublications": "Latest Publications",
     "viewAll": "View all",
     "learnMore": "Learn more"
+  },
+  "laboratory": {
+    "title": "About the Laboratory",
+    "noPresentation": "The laboratory presentation will be available soon."
+  },
+  "news": {
+    "title": "Laboratory News",
+    "publishedOn": "Published on",
+    "noNews": "No news published yet."
   },
   "auth": {
     "loginWithGoogle": "Sign in with Google (@estin.dz)",
@@ -41,6 +59,7 @@
     "title": "Members Directory",
     "profile": "Profile",
     "team": "Team",
+    "typeLabel": "Status",
     "type": {
       "permanent": "Permanent",
       "associate": "Associate"
@@ -58,14 +77,37 @@
       "private": "Private"
     }
   },
+  "profile": {
+    "privacyHint": "Choose who can see each piece of information (Law No. 18-07): public, logged-in members, or private.",
+    "visibilityLabel": "Visibility",
+    "photo": "Profile photo",
+    "photoHint": "Accepted formats: JPEG, PNG, or WebP.",
+    "office": "Office",
+    "orcid": "ORCID iD",
+    "googleScholar": "Google Scholar",
+    "researchGate": "ResearchGate",
+    "linkedin": "LinkedIn",
+    "website": "Personal website",
+    "loginRequired": "You must sign in with your @estin.dz account to edit your profile.",
+    "saveSuccess": "Profile saved successfully.",
+    "saveError": "Unable to save profile."
+  },
   "teams": {
     "title": "Research Teams",
+    "leader": "Team leader",
     "researchAxes": "Research Axes",
     "teamMembers": "Team Members",
     "editTeam": "Edit team page"
   },
   "publications": {
     "title": "Publications",
+    "typeLabel": "Type",
+    "year": "Year",
+    "venue": "Journal / Conference",
+    "doi": "DOI",
+    "url": "Link",
+    "authors": "Authors",
+    "teams": "Teams",
     "type": {
       "journal": "Journal article",
       "conference": "Conference paper",
@@ -76,7 +118,28 @@
       "other": "Other"
     },
     "addPublication": "Add publication",
+    "editPublication": "Edit publication",
+    "titleField": "Title",
+    "volume": "Volume",
+    "issue": "Issue",
+    "pages": "Pages",
+    "abstract": "Abstract",
+    "addAuthor": "Add author",
+    "authorNamePlaceholder": "Author's full name",
+    "linkedMember": "Linked lab member",
+    "externalAuthor": "External author (non-member)",
+    "teamsAutoHint": "Leave empty on creation to automatically attach the linked authors' teams.",
+    "allTeams": "All teams",
+    "allTypes": "All types",
+    "resetFilters": "Reset",
+    "validationError": "Please enter at least a title and a valid year.",
+    "saveError": "Unable to save publication.",
+    "confirmDelete": "Delete this publication?",
     "importDOI": "Import via DOI",
+    "doiHint": "Enter one or more DOIs (one per line or comma-separated). Metadata will be fetched from Crossref.",
+    "doiEmptyError": "Please enter at least one DOI.",
+    "doiImportError": "Error while importing DOIs.",
+    "doiImportedCount": "{{count}} publication(s) imported successfully.",
     "exportBibtex": "Export to BibTeX",
     "filterByTeam": "Filter by team",
     "filterByAuthor": "Filter by author",
@@ -85,12 +148,20 @@
   },
   "equipment": {
     "title": "Equipment & Platforms",
+    "category": "Category",
     "specifications": "Specifications",
     "location": "Location",
+    "photos": "Photos",
+    "operational": "Operational",
+    "unavailable": "Unavailable",
+    "viewDetails": "View details",
+    "backToList": "Back to equipment",
     "bookingComingSoon": "Booking (coming soon)"
   },
   "offers": {
     "title": "Academic Offers",
+    "typeLabel": "Type",
+    "team": "Team",
     "type": {
       "stage": "Internship",
       "pfe": "Final Year Project (PFE)",
@@ -102,17 +173,54 @@
     "duration": "Duration",
     "contactSupervisor": "Contact supervisor",
     "expired": "Expired",
-    "noOffers": "No offers available at the moment."
+    "noOffers": "No offers available at the moment.",
+    "addOffer": "Submit an offer",
+    "editOffer": "Edit offer",
+    "titleField": "Title",
+    "descriptionField": "Description",
+    "requirements": "Requirements",
+    "saveDraft": "Save as draft",
+    "submitForReview": "Submit for review",
+    "validate": "Validate & publish",
+    "reject": "Reject",
+    "validationError": "Please fill in all required fields.",
+    "saveError": "Unable to save offer.",
+    "confirmDelete": "Delete this offer?",
+    "status": {
+      "draft": "Draft",
+      "pending_review": "Pending review",
+      "validated": "Validated",
+      "rejected": "Rejected"
+    }
   },
   "links": {
     "title": "Useful Links",
+    "category": "Category",
     "membersOnly": "Members only"
   },
   "contact": {
     "title": "Contact",
+    "description": "For any inquiries, please feel free to contact the laboratory.",
     "email": "Email",
     "phone": "Phone",
-    "address": "Address"
+    "address": "Address",
+    "mapTitle": "Laboratory location"
+  },
+  "director": {
+    "title": "Pending Account Approvals",
+    "subtitle": "Approve or reject access requests from new @estin.dz accounts.",
+    "accessDenied": "Access restricted to approved directors and site administrators.",
+    "noPending": "No accounts awaiting approval at the moment.",
+    "name": "Name",
+    "email": "Email",
+    "requestedOn": "Requested on",
+    "actions": "Actions",
+    "approve": "Approve",
+    "reject": "Reject",
+    "confirmReject": "Reject account for {{name}}?",
+    "approveSuccess": "Account for {{name}} has been approved.",
+    "rejectSuccess": "Account for {{name}} has been rejected.",
+    "actionError": "Unable to process this request. Please try again."
   },
   "common": {
     "loading": "Loading…",

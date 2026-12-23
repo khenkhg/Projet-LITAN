@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>CV — {{ full_name }}</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 16mm;
+      @bottom-right {
+        content: "Page " counter(page) " / " counter(pages);
+        font-size: 8pt;
+        color: #6b7280;
+      }
+      @bottom-left {
+        content: "{{ lab_name|escapejs }} — Généré le {{ generated_at|date:'d/m/Y' }}";
+        font-size: 8pt;
+        color: #6b7280;
+      }
+    }
+    body {
+      font-family: "DejaVu Sans", Arial, sans-serif;
+      font-size: 10pt;
+      color: #1f2937;
+      line-height: 1.45;
+      margin: 0;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #1d4ed8;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .header-text h1 {
+      font-size: 20pt;
+      margin: 0 0 4px 0;
+      color: #111827;
+    }
+    .subtitle {
+      font-size: 10pt;
+      color: #1d4ed8;
+      font-weight: bold;
+      margin: 0 0 6px 0;
+    }
+    .meta {
+      font-size: 9pt;
+      color: #4b5563;
+      margin: 2px 0;
+    }
+    .photo {
+      width: 82px;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 1px solid #d1d5db;
+    }
+    h2 {
+      font-size: 12pt;
+      color: #1d4ed8;
+      border-bottom: 1px solid #dbeafe;
+      padding-bottom: 3px;
+      margin: 16px 0 8px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    p {
+      margin: 0 0 6px 0;
+    }
+    ul {
+      margin: 4px 0 0 0;
+      padding-left: 18px;
+    }
+    li {
+      margin-bottom: 6px;
+    }
+    .item-title {
+      font-weight: bold;
+      color: #111827;
+    }
+    .item-meta {
+      font-size: 9pt;
+      color: #4b5563;
+    }
+    .links-grid {
+      font-size: 9pt;
+      color: #374151;
+    }
+    .links-grid p {
+      margin: 2px 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-text">
+      <h1>{{ full_name }}</h1>
+      <p class="subtitle">
+        {{ lab_name }}{% if member_type_label %} — {{ member_type_label }}{% endif %}
+      </p>
+      {% if teams %}
+        <p class="meta">
+          <strong>Équipe(s) :</strong>
+          {% for tm in teams %}{{ tm.name }}{% if tm.acronym %} ({{ tm.acronym }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
+        </p>
+      {% endif %}
+      {% if contact_email %}<p class="meta"><strong>E-mail :</strong> {{ contact_email }}</p>{% endif %}
+      {% if phone %}<p class="meta"><strong>Téléphone :</strong> {{ phone }}</p>{% endif %}
+      {% if office_location %}<p class="meta"><strong>Bureau :</strong> {{ office_location }}</p>{% endif %}
+    </div>
+    {% if photo_data_uri %}
+      <img class="photo" src="{{ photo_data_uri }}" alt="{{ full_name }}">
+    {% endif %}
+  </header>
+
+  {% if bio %}
+    <section>
+      <h2>Présentation</h2>
+      <p>{{ bio|linebreaksbr }}</p>
+    </section>
+  {% endif %}
+
+  {% if research_domains %}
+    <section>
+      <h2>Domaines de recherche</h2>
+      <p>{{ research_domains|linebreaksbr }}</p>
+    </section>
+  {% endif %}
+
+  {% if orcid_id or google_scholar_url or researchgate_url or linkedin_url or website_url %}
+    <section>
+      <h2>Identifiants et liens</h2>
+      <div class="links-grid">
+        {% if orcid_id %}<p><strong>ORCID :</strong> {{ orcid_id }}</p>{% endif %}
+        {% if google_scholar_url %}<p><strong>Google Scholar :</strong> {{ google_scholar_url }}</p>{% endif %}
+        {% if researchgate_url %}<p><strong>ResearchGate :</strong> {{ researchgate_url }}</p>{% endif %}
+        {% if linkedin_url %}<p><strong>LinkedIn :</strong> {{ linkedin_url }}</p>{% endif %}
+        {% if website_url %}<p><strong>Site personnel :</strong> {{ website_url }}</p>{% endif %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if publications %}
+    <section>
+      <h2>Publications</h2>
+      <ul>
+        {% for pub in publications %}
+          <li>
+            <span class="item-title">{{ pub.title }}</span>
+            {% if pub.authors %}<div class="item-meta">{{ pub.authors }}</div>{% endif %}
+            <div class="item-meta">
+              {{ pub.type_label }}{% if pub.venue %} · {{ pub.venue }}{% endif %}{% if pub.year %} ({{ pub.year }}){% endif %}{% if pub.doi %} — DOI : {{ pub.doi }}{% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% for section_title, works in works_sections %}
+    <section>
+      <h2>{{ section_title }}</h2>
+      <ul>
+        {% for work in works %}
+          <li>
+            <span class="item-title">{{ work.title }}</span>
+            <div class="item-meta">
+              {{ work.get_status_display }}{% if work.role %} · {{ work.role }}{% endif %}{% if work.institution_or_partner %} · {{ work.institution_or_partner }}{% endif %}{% if work.start_date %} · {{ work.start_date|date:'Y' }}{% if work.end_date %}–{{ work.end_date|date:'Y' }}{% endif %}{% endif %}
+            </div>
+            {% if work.description %}<p>{{ work.description }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+</body>
+</html>

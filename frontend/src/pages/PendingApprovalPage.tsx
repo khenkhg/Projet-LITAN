@@ -9,7 +9,7 @@ export default function PendingApprovalPage() {
   return (
     <div className="max-w-lg mx-auto px-4 py-24 text-center">
       <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-8 shadow-sm">
-        <div className="text-5xl mb-4">⏳</div>
+        <div aria-hidden="true" className="text-5xl mb-4">⏳</div>
         <h1 className="text-2xl font-semibold text-yellow-800 mb-3">{t('auth.pendingTitle')}</h1>
         <p className="text-yellow-700 mb-6 leading-relaxed">{t('auth.pendingMessage')}</p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">

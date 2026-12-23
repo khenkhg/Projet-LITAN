@@ -5,8 +5,10 @@ export interface UsefulLink {
   id: number
   title: string
   url: string
+  category: string
+  description: string
   is_internal: boolean
-  created_at: string
+  order: number
 }
 
 export function useUsefulLinks() {
@@ -17,7 +19,7 @@ export function useUsefulLinks() {
       return response.data.results
     },
     staleTime: 1000 * 60 * 5, // 5 minutes
-    retry: true,
+    retry: 1,
   })
 
   return {

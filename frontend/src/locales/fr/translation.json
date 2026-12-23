@@ -1,15 +1,22 @@
 {
   "nav": {
+    "brand": "Laboratoire LITAN",
+    "mainNavigation": "Navigation principale",
+    "mobileNavigation": "Navigation mobile",
+    "languageLabel": "Changer la langue",
     "home": "Accueil",
     "laboratory": "Laboratoire",
     "teams": "Équipes",
     "members": "Membres",
+    "news": "Actualités",
     "publications": "Publications",
     "equipment": "Équipements",
     "offers": "Offres",
     "links": "Liens utiles",
     "contact": "Contact",
     "myProfile": "Mon profil",
+    "directorAccounts": "Validation des comptes",
+    "skipToContent": "Aller au contenu principal",
     "admin": "Administration",
     "logout": "Se déconnecter",
     "login": "Se connecter",
@@ -17,6 +24,8 @@
     "closeMenu": "Fermer le menu"
   },
   "footer": {
+    "quickLinks": "Navigation rapide",
+    "shortAddress": "ESTIN, Béjaïa 06000, Algérie",
     "rights": "© {{year}} Laboratoire LITAN – ESTIN. Tous droits réservés.",
     "address": "École Supérieure en Sciences et Technologie de l'Informatique et du Numérique, Béjaïa, Algérie"
   },
@@ -27,6 +36,15 @@
     "latestPublications": "Publications récentes",
     "viewAll": "Voir tout",
     "learnMore": "En savoir plus"
+  },
+  "laboratory": {
+    "title": "Présentation du laboratoire",
+    "noPresentation": "La présentation du laboratoire sera bientôt disponible."
+  },
+  "news": {
+    "title": "Actualités du laboratoire",
+    "publishedOn": "Publié le",
+    "noNews": "Aucune actualité publiée pour le moment."
   },
   "auth": {
     "loginWithGoogle": "Se connecter avec Google (@estin.dz)",
@@ -41,6 +59,7 @@
     "title": "Annuaire des membres",
     "profile": "Profil",
     "team": "Équipe",
+    "typeLabel": "Statut",
     "type": {
       "permanent": "Permanent",
       "associate": "Associé"
@@ -58,14 +77,37 @@
       "private": "Privé"
     }
   },
+  "profile": {
+    "privacyHint": "Choisissez qui peut voir chaque information (loi n° 18-07) : public, membres connectés ou privé.",
+    "visibilityLabel": "Visibilité",
+    "photo": "Photo de profil",
+    "photoHint": "Formats acceptés : JPEG, PNG ou WebP.",
+    "office": "Bureau",
+    "orcid": "ORCID iD",
+    "googleScholar": "Google Scholar",
+    "researchGate": "ResearchGate",
+    "linkedin": "LinkedIn",
+    "website": "Site personnel",
+    "loginRequired": "Vous devez être connecté avec votre compte @estin.dz pour modifier votre profil.",
+    "saveSuccess": "Profil enregistré avec succès.",
+    "saveError": "Impossible d'enregistrer le profil."
+  },
   "teams": {
     "title": "Équipes de recherche",
+    "leader": "Responsable",
     "researchAxes": "Axes de recherche",
     "teamMembers": "Membres de l'équipe",
     "editTeam": "Modifier la page de l'équipe"
   },
   "publications": {
     "title": "Publications",
+    "typeLabel": "Type",
+    "year": "Année",
+    "venue": "Revue / Conférence",
+    "doi": "DOI",
+    "url": "Lien",
+    "authors": "Auteurs",
+    "teams": "Équipes",
     "type": {
       "journal": "Article de revue",
       "conference": "Communication de conférence",
@@ -76,7 +118,28 @@
       "other": "Autre"
     },
     "addPublication": "Ajouter une publication",
+    "editPublication": "Modifier la publication",
+    "titleField": "Titre",
+    "volume": "Volume",
+    "issue": "Numéro",
+    "pages": "Pages",
+    "abstract": "Résumé",
+    "addAuthor": "Ajouter un auteur",
+    "authorNamePlaceholder": "Nom complet de l'auteur",
+    "linkedMember": "Membre du laboratoire associé",
+    "externalAuthor": "Auteur externe (non membre)",
+    "teamsAutoHint": "Laissez vide à la création pour rattacher automatiquement les équipes des auteurs membres.",
+    "allTeams": "Toutes les équipes",
+    "allTypes": "Tous les types",
+    "resetFilters": "Réinitialiser",
+    "validationError": "Veuillez renseigner au moins un titre et une année valide.",
+    "saveError": "Impossible d'enregistrer la publication.",
+    "confirmDelete": "Supprimer cette publication ?",
     "importDOI": "Importer via DOI",
+    "doiHint": "Saisissez un ou plusieurs DOI (un par ligne ou séparés par des virgules). Les métadonnées seront récupérées depuis Crossref.",
+    "doiEmptyError": "Veuillez saisir au moins un DOI.",
+    "doiImportError": "Erreur lors de l'importation DOI.",
+    "doiImportedCount": "{{count}} publication(s) importée(s) avec succès.",
     "exportBibtex": "Exporter en BibTeX",
     "filterByTeam": "Filtrer par équipe",
     "filterByAuthor": "Filtrer par auteur",
@@ -85,12 +148,20 @@
   },
   "equipment": {
     "title": "Équipements et plateformes",
+    "category": "Catégorie",
     "specifications": "Caractéristiques",
     "location": "Localisation",
+    "photos": "Photos",
+    "operational": "Opérationnel",
+    "unavailable": "Indisponible",
+    "viewDetails": "Voir la fiche",
+    "backToList": "Retour aux équipements",
     "bookingComingSoon": "Réservation (bientôt disponible)"
   },
   "offers": {
     "title": "Offres académiques",
+    "typeLabel": "Type",
+    "team": "Équipe",
     "type": {
       "stage": "Stage",
       "pfe": "PFE",
@@ -102,17 +173,54 @@
     "duration": "Durée",
     "contactSupervisor": "Contacter l'encadrant",
     "expired": "Expirée",
-    "noOffers": "Aucune offre disponible en ce moment."
+    "noOffers": "Aucune offre disponible en ce moment.",
+    "addOffer": "Proposer une offre",
+    "editOffer": "Modifier l'offre",
+    "titleField": "Titre",
+    "descriptionField": "Description",
+    "requirements": "Prérequis",
+    "saveDraft": "Enregistrer en brouillon",
+    "submitForReview": "Soumettre pour validation",
+    "validate": "Valider et publier",
+    "reject": "Rejeter",
+    "validationError": "Veuillez renseigner tous les champs obligatoires.",
+    "saveError": "Impossible d'enregistrer l'offre.",
+    "confirmDelete": "Supprimer cette offre ?",
+    "status": {
+      "draft": "Brouillon",
+      "pending_review": "En attente de validation",
+      "validated": "Validée",
+      "rejected": "Rejetée"
+    }
   },
   "links": {
     "title": "Liens utiles",
+    "category": "Catégorie",
     "membersOnly": "Membres uniquement"
   },
   "contact": {
     "title": "Contact",
+    "description": "Pour toute demande d'information, n'hésitez pas à contacter le laboratoire.",
     "email": "E-mail",
     "phone": "Téléphone",
-    "address": "Adresse"
+    "address": "Adresse",
+    "mapTitle": "Localisation du laboratoire"
+  },
+  "director": {
+    "title": "Validation des comptes en attente",
+    "subtitle": "Approuvez ou rejetez les demandes d'accès des nouveaux comptes @estin.dz.",
+    "accessDenied": "Accès réservé à la direction et aux administrateurs approuvés.",
+    "noPending": "Aucun compte en attente de validation pour le moment.",
+    "name": "Nom",
+    "email": "E-mail",
+    "requestedOn": "Demandé le",
+    "actions": "Actions",
+    "approve": "Approuver",
+    "reject": "Rejeter",
+    "confirmReject": "Rejeter le compte de {{name}} ?",
+    "approveSuccess": "Le compte de {{name}} a été approuvé.",
+    "rejectSuccess": "Le compte de {{name}} a été rejeté.",
+    "actionError": "Impossible de traiter cette demande. Veuillez réessayer."
   },
   "common": {
     "loading": "Chargement…",

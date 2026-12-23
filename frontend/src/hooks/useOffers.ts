@@ -7,8 +7,10 @@ export interface Offer {
   offer_type: string
   description: string
   requirements: string
-  supervisor: string
+  supervisor: number | null
+  supervisor_name: string
   team: number | null
+  team_name: string
   duration: string
   deadline: string
   contact_email: string
@@ -19,6 +21,10 @@ export interface Offer {
   updated_at: string
 }
 
+export type OfferPayload = Partial<
+  Omit<Offer, 'id' | 'supervisor_name' | 'team_name' | 'validated_by' | 'validated_at' | 'created_at' | 'updated_at'>
+>
+
 export function useOffers() {
   const queryClient = useQueryClient()
 
@@ -28,30 +34,27 @@ export function useOffers() {
       const response = await api.get('/offers/')
       return response.data.results
     },
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    retry: true,
+    staleTime: 1000 * 60 * 5,
+    retry: 1,
   })
 
   const createOfferMutation = useMutation({
-    mutationFn: async (newOffer: Omit<Offer, 'id' | 'created_at' | 'updated_at'>) => {
+    mutationFn: async (newOffer: OfferPayload) => {
       const response = await api.post<Offer>('/offers/', newOffer)
       return response.data
     },
-    onSuccess: (data) => {
-      queryClient.setQueryData<Offer[]>(['offers'], (old) => [...(old || []), data])
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['offers'] })
     },
   })
 
   const updateOfferMutation = useMutation({
-    mutationFn: async ({ id, ...updatedOffer }: { id: number; updatedOffer: Omit<Offer, 'id'> }) => {
-      const response = await api.patch<Offer>(`/offers/${id}/`, updatedOffer)
+    mutationFn: async ({ id, data }: { id: number; data: OfferPayload }) => {
+      const response = await api.patch<Offer>(`/offers/${id}/`, data)
       return response.data
     },
-    onSuccess: (data) => {
-      queryClient.setQueryData<Offer[]>(['offers'], (old) => {
-        if (!old) return []
-        return old.map(item => item.id === data.id ? data : item)
-      })
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['offers'] })
     },
   })
 
@@ -59,11 +62,18 @@ export function useOffers() {
     mutationFn: async (id: number) => {
       await api.delete(`/offers/${id}/`)
     },
-    onSuccess: (_, variables) => {
-      queryClient.setQueryData<Offer[]>(['offers'], (old) => {
-        if (!old) return []
-        return old.filter(item => item.id !== variables)
-      })
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['offers'] })
+    },
+  })
+
+  const transitionMutation = useMutation({
+    mutationFn: async ({ id, action }: { id: number; action: 'submit' | 'validate' | 'reject' }) => {
+      const response = await api.post<Offer>(`/offers/${id}/${action}/`)
+      return response.data
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['offers'] })
     },
   })
 
@@ -72,8 +82,13 @@ export function useOffers() {
     isLoading,
     error,
     isFetching,
-    createOffer: createOfferMutation.mutate,
-    updateOffer: updateOfferMutation.mutate,
-    deleteOffer: deleteOfferMutation.mutate,
+    createOffer: createOfferMutation.mutateAsync,
+    updateOffer: updateOfferMutation.mutateAsync,
+    deleteOffer: deleteOfferMutation.mutateAsync,
+    submitOffer: (id: number) => transitionMutation.mutateAsync({ id, action: 'submit' }),
+    validateOffer: (id: number) => transitionMutation.mutateAsync({ id, action: 'validate' }),
+    rejectOffer: (id: number) => transitionMutation.mutateAsync({ id, action: 'reject' }),
+    isSaving: createOfferMutation.isPending || updateOfferMutation.isPending,
+    isTransitioning: transitionMutation.isPending,
   }
 }

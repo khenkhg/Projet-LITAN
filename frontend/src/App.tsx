@@ -4,13 +4,17 @@ import HomePage from '@/pages/HomePage'
 import LaboratoryPage from '@/pages/LaboratoryPage'
 import TeamsPage from '@/pages/TeamsPage'
 import MembersPage from '@/pages/MembersPage'
+import NewsPage from '@/pages/NewsPage'
 import PublicationsPage from '@/pages/PublicationsPage'
 import EquipmentPage from '@/pages/EquipmentPage'
+import EquipmentDetailPage from '@/pages/EquipmentDetailPage'
 import OffersPage from '@/pages/OffersPage'
 import LinksPage from '@/pages/LinksPage'
 import ContactPage from '@/pages/ContactPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import PendingApprovalPage from '@/pages/PendingApprovalPage'
+import ProfileEditPage from '@/pages/ProfileEditPage'
+import DirectorAccountsPage from '@/pages/DirectorAccountsPage'
 
 export default function App() {
   return (
@@ -20,11 +24,15 @@ export default function App() {
         <Route path="/laboratoire" element={<LaboratoryPage />} />
         <Route path="/equipes" element={<TeamsPage />} />
         <Route path="/membres" element={<MembersPage />} />
+        <Route path="/actualites" element={<NewsPage />} />
         <Route path="/publications" element={<PublicationsPage />} />
         <Route path="/equipements" element={<EquipmentPage />} />
+        <Route path="/equipements/:id" element={<EquipmentDetailPage />} />
         <Route path="/offres" element={<OffersPage />} />
         <Route path="/liens" element={<LinksPage />} />
         <Route path="/contact" element={<ContactPage />} />
+        <Route path="/mon-profil" element={<ProfileEditPage />} />
+        <Route path="/direction/comptes" element={<DirectorAccountsPage />} />
         <Route path="/en-attente" element={<PendingApprovalPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
