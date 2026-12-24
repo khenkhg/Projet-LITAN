@@ -175,7 +175,7 @@
 - `backend/config/settings.py`: Added `ENABLE_PASSWORD_LOGIN` read from `DJANGO_ENABLE_PASSWORD_LOGIN` (default `False`, completely independent of `DEBUG`).
 - `backend/config/urls.py`: Added `_password_auth_guard` wrapping `/accounts/login/`, `/accounts/reauthenticate/`, `/accounts/password/change/`, `/accounts/password/set/`, and `/accounts/password/reset/` (and done/key sub-routes) before `include("allauth.urls")`, returning HTTP `403` JSON when disabled. Google OAuth (`/accounts/google/login/`) and Django admin (`/admin/login/` via `ModelBackend`) remain enabled.
 - `backend/apps/accounts/adapters.py`: Overrode `LitanAccountAdapter.pre_login()` to refuse `status=REJECTED` accounts (`403` JSON) even when password login is enabled for local demo testing.
-- `.env.example`: Documented `DJANGO_ENABLE_PASSWORD_LOGIN=False`.
+- `.env.example` & `README.md`: Documented `DJANGO_ENABLE_PASSWORD_LOGIN=False` (keep `False` in production; set `True` only in local `.env` for demo testing).
 - `backend/apps/accounts/tests/test_password_login_gate.py` *(new)*: 4 tests verifying default `False` independent of `DEBUG=True`, all password routes blocked when `False`, Google login and `/admin/login/` still working when `False`, and approved-allowed / `REJECTED`-refused behavior when `True`.
 
 ---
