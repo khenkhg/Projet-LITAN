@@ -306,3 +306,150 @@ class TestTeamPermissionsAndDetails:
         res_mem = api_client.get(url)
         member_entry_auth = next(m for m in res_mem.data["members"] if m["id"] == setup_data["member"].id)
         assert member_entry_auth["research_domains"] == "Internal Secret Topic"
+
+    def test_director_and_site_admin_manage_memberships_and_reactivate_inactive(self, api_client, setup_data):
+        from apps.accounts.models import AccountStatus, User
+        from apps.teams.models import TeamMembership
+
+        site_admin = User.objects.create(
+            email="siteadmin@estin.dz",
+            username="siteadmin@estin.dz",
+            first_name="Admin",
+            last_name="Site",
+            status=AccountStatus.APPROVED,
+            is_site_admin=True,
+        )
+        new_member = User.objects.create(
+            email="newmem@estin.dz",
+            username="newmem@estin.dz",
+            first_name="Amine",
+            last_name="Zed",
+            status=AccountStatus.APPROVED,
+        )
+        team1 = setup_data["team1"]
+        members_url = f"/api/teams/{team1.id}/members/"
+
+        # Director adds approved member
+        api_client.force_login(setup_data["director"])
+        res_add = api_client.post(
+            members_url,
+            {"user": new_member.id, "role_in_team": "  Doctorant  "},
+            format="json",
+        )
+        assert res_add.status_code == 201
+        assert res_add.data["id"] == new_member.id
+        assert res_add.data["role_in_team"] == "Doctorant"
+        assert "email" not in res_add.data
+
+        # Adding already active member returns 400 (not 500)
+        res_dup = api_client.post(
+            members_url,
+            {"user": new_member.id, "role_in_team": "Chercheur"},
+            format="json",
+        )
+        assert res_dup.status_code == 400
+
+        # Adding pending, rejected, or unknown user returns 400
+        for bad_user_id in (setup_data["pending"].id, setup_data["rejected"].id, 999999):
+            res_bad = api_client.post(
+                members_url,
+                {"user": bad_user_id, "role_in_team": "Test"},
+                format="json",
+            )
+            assert res_bad.status_code == 400
+
+        # Site admin updates role and removes member (user account survives)
+        api_client.force_login(site_admin)
+        detail_url = f"/api/teams/{team1.id}/members/{new_member.id}/"
+        res_role = api_client.patch(detail_url, {"role_in_team": "Chercheur senior"}, format="json")
+        assert res_role.status_code == 200
+        assert res_role.data["role_in_team"] == "Chercheur senior"
+        assert "email" not in res_role.data
+
+        res_del = api_client.delete(detail_url)
+        assert res_del.status_code == 204
+        assert not TeamMembership.objects.filter(team=team1, user=new_member).exists()
+        assert User.objects.filter(pk=new_member.id).exists()
+
+        # Reactivating previously inactive membership (leader2 in setup_data)
+        res_react = api_client.post(
+            members_url,
+            {"user": setup_data["leader2"].id, "role_in_team": "Associé"},
+            format="json",
+        )
+        assert res_react.status_code == 200
+        assert res_react.data["role_in_team"] == "Associé"
+        m = TeamMembership.objects.get(team=team1, user=setup_data["leader2"])
+        assert m.is_active is True
+
+    def test_cannot_remove_current_leader_until_another_leader_is_assigned(self, api_client, setup_data):
+        from apps.teams.models import TeamMembership
+
+        team1 = setup_data["team1"]
+        leader1 = setup_data["leader1"]
+        member = setup_data["member"]
+        leader_member_url = f"/api/teams/{team1.id}/members/{leader1.id}/"
+
+        api_client.force_login(setup_data["director"])
+        res_blocked = api_client.delete(leader_member_url)
+        assert res_blocked.status_code == 400
+        assert "detail" in res_blocked.data
+        assert TeamMembership.objects.filter(team=team1, user=leader1, is_active=True).exists()
+
+        # Assign another leader, then removal succeeds
+        res_swap = api_client.patch(
+            reverse("team-detail", args=[team1.id]),
+            {"leader": member.id},
+            format="json",
+        )
+        assert res_swap.status_code == 200
+
+        res_ok = api_client.delete(leader_member_url)
+        assert res_ok.status_code == 204
+        assert not TeamMembership.objects.filter(team=team1, user=leader1).exists()
+
+    def test_unauthorized_users_cannot_manage_memberships(self, api_client, setup_data):
+        from apps.accounts.models import AccountStatus, User
+
+        pending_director = User.objects.create(
+            email="pdir@estin.dz",
+            username="pdir@estin.dz",
+            status=AccountStatus.PENDING,
+            is_director=True,
+        )
+        rejected_director = User.objects.create(
+            email="rdir@estin.dz",
+            username="rdir@estin.dz",
+            status=AccountStatus.REJECTED,
+            is_director=True,
+        )
+        extra_user = User.objects.create(
+            email="extra@estin.dz",
+            username="extra@estin.dz",
+            status=AccountStatus.APPROVED,
+        )
+
+        team1 = setup_data["team1"]
+        members_url = f"/api/teams/{team1.id}/members/"
+        member_detail_url = f"/api/teams/{team1.id}/members/{setup_data['member'].id}/"
+
+        # Visitor
+        api_client.logout()
+        assert api_client.post(members_url, {"user": extra_user.id}, format="json").status_code in (401, 403)
+        assert api_client.patch(member_detail_url, {"role_in_team": "Hack"}, format="json").status_code in (401, 403)
+        assert api_client.delete(member_detail_url).status_code in (401, 403)
+
+        # Pending, rejected, ordinary member, OWN team leader, OTHER team leader, unapproved directors
+        for user in (
+            setup_data["pending"],
+            setup_data["rejected"],
+            setup_data["member"],
+            setup_data["leader1"],
+            setup_data["leader2"],
+            pending_director,
+            rejected_director,
+        ):
+            api_client.force_login(user)
+            assert api_client.post(members_url, {"user": extra_user.id}, format="json").status_code == 403
+            assert api_client.patch(member_detail_url, {"role_in_team": "Hack"}, format="json").status_code == 403
+            assert api_client.delete(member_detail_url).status_code == 403

@@ -5,7 +5,7 @@ import axios from 'axios'
 import { useAuth } from '@/hooks/useAuth'
 import { useMembers } from '@/hooks/useMembers'
 import { usePublications } from '@/hooks/usePublications'
-import { TeamUpdatePayload, useTeamBySlug, useTeams } from '@/hooks/useTeams'
+import { TeamMember, TeamUpdatePayload, useTeamBySlug, useTeams } from '@/hooks/useTeams'
 
 interface EditTeamFormState {
   name: string
@@ -22,7 +22,18 @@ export default function TeamDetailPage() {
   const { t } = useTranslation()
   const { user, isApproved, isDirector, isSiteAdmin } = useAuth()
   const { team, redirectToSlug, isLoading, error } = useTeamBySlug(slug)
-  const { updateTeam, isUpdating, deleteTeam, isDeleting } = useTeams()
+  const {
+    updateTeam,
+    isUpdating,
+    deleteTeam,
+    isDeleting,
+    addTeamMember,
+    isAddingMember,
+    updateTeamMember,
+    isUpdatingMember,
+    removeTeamMember,
+    isRemovingMember,
+  } = useTeams()
   const { members: allMembers } = useMembers()
   const {
     publications,
@@ -34,6 +45,14 @@ export default function TeamDetailPage() {
   const [form, setForm] = useState<EditTeamFormState | null>(null)
   const [feedback, setFeedback] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
+
+  const [showAddMember, setShowAddMember] = useState(false)
+  const [newMemberId, setNewMemberId] = useState('')
+  const [newMemberRole, setNewMemberRole] = useState('')
+  const [editingMemberId, setEditingMemberId] = useState<number | null>(null)
+  const [editingMemberRole, setEditingMemberRole] = useState('')
+  const [memberFeedback, setMemberFeedback] = useState<string | null>(null)
+  const [memberError, setMemberError] = useState<string | null>(null)
 
   if (redirectToSlug) {
     return <Navigate to={`/equipes/${redirectToSlug}`} replace />
@@ -146,6 +165,78 @@ export default function TeamDetailPage() {
 
   const teamMembers = team.members ?? []
   const teamPubs = publications ?? []
+  const currentMemberIds = new Set(teamMembers.map((m) => m.id))
+  const availableMembers = (allMembers ?? []).filter((m) => !currentMemberIds.has(m.user.id))
+
+  const extractDetailError = (err: unknown, fallback: string): string => {
+    if (axios.isAxiosError(err) && err.response?.data && typeof err.response.data === 'object') {
+      const data = err.response.data as Record<string, unknown>
+      if (typeof data.detail === 'string') return data.detail
+      const msg = Object.entries(data)
+        .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(' ') : String(v)}`)
+        .join(' · ')
+      return msg || fallback
+    }
+    return fallback
+  }
+
+  const handleAddMember = async (e: FormEvent) => {
+    e.preventDefault()
+    setMemberError(null)
+    setMemberFeedback(null)
+    if (!newMemberId) {
+      setMemberError(t('teams.selectMemberError'))
+      return
+    }
+    try {
+      await addTeamMember({
+        teamId: team.id,
+        userId: Number(newMemberId),
+        role_in_team: newMemberRole.trim(),
+      })
+      setNewMemberId('')
+      setNewMemberRole('')
+      setShowAddMember(false)
+      setMemberFeedback(t('teams.memberAddedSuccess'))
+    } catch (err) {
+      setMemberError(extractDetailError(err, t('teams.memberActionError')))
+    }
+  }
+
+  const handleSaveMemberRole = async (member: TeamMember) => {
+    setMemberError(null)
+    setMemberFeedback(null)
+    try {
+      await updateTeamMember({
+        teamId: team.id,
+        userId: member.id,
+        role_in_team: editingMemberRole.trim(),
+      })
+      setEditingMemberId(null)
+      setEditingMemberRole('')
+      setMemberFeedback(t('teams.memberUpdatedSuccess'))
+    } catch (err) {
+      setMemberError(extractDetailError(err, t('teams.memberActionError')))
+    }
+  }
+
+  const handleRemoveMember = async (member: TeamMember) => {
+    if (!window.confirm(t('teams.confirmRemoveMember', { name: member.full_name }))) {
+      return
+    }
+    setMemberError(null)
+    setMemberFeedback(null)
+    try {
+      await removeTeamMember({ teamId: team.id, userId: member.id })
+      if (editingMemberId === member.id) {
+        setEditingMemberId(null)
+        setEditingMemberRole('')
+      }
+      setMemberFeedback(t('teams.memberRemovedSuccess'))
+    } catch (err) {
+      setMemberError(extractDetailError(err, t('teams.memberActionError')))
+    }
+  }
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
@@ -354,54 +445,210 @@ export default function TeamDetailPage() {
 
       {/* Active approved members */}
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold text-gray-900">{t('teams.teamMembers')}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-bold text-gray-900">{t('teams.teamMembers')}</h2>
+          {isDirOrAdmin && !showAddMember && (
+            <button
+              type="button"
+              onClick={() => {
+                setNewMemberId('')
+                setNewMemberRole('')
+                setMemberError(null)
+                setMemberFeedback(null)
+                setShowAddMember(true)
+              }}
+              className="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors"
+            >
+              {t('teams.addMember')}
+            </button>
+          )}
+        </div>
+
+        {memberFeedback && (
+          <div role="status" className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+            {memberFeedback}
+          </div>
+        )}
+        {memberError && (
+          <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            {memberError}
+          </div>
+        )}
+
+        {isDirOrAdmin && showAddMember && (
+          <form onSubmit={handleAddMember} className="bg-white border rounded-lg p-5 shadow-sm space-y-4">
+            <h3 className="text-base font-semibold text-gray-900">{t('teams.addMember')}</h3>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="team-add-member" className="block text-sm font-medium text-gray-900 mb-1">
+                  {t('teams.memberField')} *
+                </label>
+                <select
+                  id="team-add-member"
+                  required
+                  value={newMemberId}
+                  onChange={(e) => setNewMemberId(e.target.value)}
+                  className="w-full border border-gray-300 rounded px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                >
+                  <option value="">{t('teams.selectMemberPlaceholder')}</option>
+                  {availableMembers.map((m) => (
+                    <option key={m.user.id} value={m.user.id}>
+                      {m.user.full_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="team-add-role" className="block text-sm font-medium text-gray-900 mb-1">
+                  {t('teams.roleInTeamField')}
+                </label>
+                <input
+                  id="team-add-role"
+                  type="text"
+                  maxLength={100}
+                  placeholder={t('teams.roleInTeamPlaceholder')}
+                  value={newMemberRole}
+                  onChange={(e) => setNewMemberRole(e.target.value)}
+                  className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAddMember(false)
+                  setMemberError(null)
+                }}
+                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50"
+              >
+                {t('common.cancel')}
+              </button>
+              <button
+                type="submit"
+                disabled={isAddingMember}
+                className="px-5 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 disabled:opacity-50"
+              >
+                {isAddingMember ? t('common.loading') : t('teams.addMember')}
+              </button>
+            </div>
+          </form>
+        )}
+
         {teamMembers.length === 0 ? (
           <p className="text-gray-500 italic">{t('teams.noMembers')}</p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {teamMembers.map((member) => (
-              <article key={member.id} className="bg-white border rounded-lg p-4 shadow-sm flex items-start gap-3">
-                {member.photo ? (
-                  <img
-                    src={member.photo}
-                    alt={member.full_name}
-                    className="w-12 h-12 rounded-full object-cover border shrink-0"
-                  />
-                ) : (
-                  <div
-                    aria-hidden="true"
-                    className="w-12 h-12 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-semibold shrink-0"
-                  >
-                    {(member.first_name?.[0] || member.last_name?.[0] || '?').toUpperCase()}
-                  </div>
-                )}
-                <div className="min-w-0 space-y-0.5">
-                  <h3 className="text-base font-semibold text-gray-900 break-words">
-                    {member.slug ? (
-                      <Link
-                        to={`/membres/${member.slug}`}
-                        className="hover:text-primary-600 hover:underline"
-                      >
-                        {member.full_name}
-                      </Link>
+            {teamMembers.map((member) => {
+              const isEditingRole = editingMemberId === member.id
+              return (
+                <article key={member.id} className="bg-white border rounded-lg p-4 shadow-sm flex flex-col gap-3">
+                  <div className="flex items-start gap-3">
+                    {member.photo ? (
+                      <img
+                        src={member.photo}
+                        alt={member.full_name}
+                        className="w-12 h-12 rounded-full object-cover border shrink-0"
+                      />
                     ) : (
-                      member.full_name
+                      <div
+                        aria-hidden="true"
+                        className="w-12 h-12 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-semibold shrink-0"
+                      >
+                        {(member.first_name?.[0] || member.last_name?.[0] || '?').toUpperCase()}
+                      </div>
                     )}
-                  </h3>
-                  {member.role_in_team && (
-                    <p className="text-sm text-gray-600">{member.role_in_team}</p>
+                    <div className="min-w-0 space-y-0.5">
+                      <h3 className="text-base font-semibold text-gray-900 break-words">
+                        {member.slug ? (
+                          <Link
+                            to={`/membres/${member.slug}`}
+                            className="hover:text-primary-600 hover:underline"
+                          >
+                            {member.full_name}
+                          </Link>
+                        ) : (
+                          member.full_name
+                        )}
+                      </h3>
+                      {member.role_in_team && !isEditingRole && (
+                        <p className="text-sm text-gray-600">{member.role_in_team}</p>
+                      )}
+                      {member.member_type && (
+                        <span className="inline-block text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-700">
+                          {t(`members.type.${member.member_type}`)}
+                        </span>
+                      )}
+                      {member.research_domains && (
+                        <p className="text-xs text-gray-600 pt-1 line-clamp-2">{member.research_domains}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  {isDirOrAdmin && isEditingRole && (
+                    <div className="space-y-2 pt-2 border-t border-gray-100">
+                      <label htmlFor={`role-input-${member.id}`} className="sr-only">
+                        {t('teams.roleInTeamField')}
+                      </label>
+                      <input
+                        id={`role-input-${member.id}`}
+                        type="text"
+                        maxLength={100}
+                        placeholder={t('teams.roleInTeamPlaceholder')}
+                        value={editingMemberRole}
+                        onChange={(e) => setEditingMemberRole(e.target.value)}
+                        className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary-500"
+                      />
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingMemberId(null)
+                            setEditingMemberRole('')
+                          }}
+                          className="px-2.5 py-1 border border-gray-300 text-gray-700 rounded text-xs hover:bg-gray-50"
+                        >
+                          {t('common.cancel')}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isUpdatingMember}
+                          onClick={() => handleSaveMemberRole(member)}
+                          className="px-2.5 py-1 bg-primary-600 text-white rounded text-xs font-medium hover:bg-primary-700 disabled:opacity-50"
+                        >
+                          {t('common.save')}
+                        </button>
+                      </div>
+                    </div>
                   )}
-                  {member.member_type && (
-                    <span className="inline-block text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-700">
-                      {t(`members.type.${member.member_type}`)}
-                    </span>
+
+                  {isDirOrAdmin && !isEditingRole && (
+                    <div className="flex flex-wrap items-center gap-2 pt-2 mt-auto border-t border-gray-100">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingMemberId(member.id)
+                          setEditingMemberRole(member.role_in_team ?? '')
+                          setMemberError(null)
+                          setMemberFeedback(null)
+                        }}
+                        className="px-2.5 py-1 border border-gray-300 text-gray-700 rounded text-xs font-medium hover:bg-gray-50"
+                      >
+                        {t('teams.editRole')}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isRemovingMember}
+                        onClick={() => handleRemoveMember(member)}
+                        className="px-2.5 py-1 border border-red-300 text-red-700 rounded text-xs font-medium hover:bg-red-50 disabled:opacity-50"
+                      >
+                        {t('teams.removeMember')}
+                      </button>
+                    </div>
                   )}
-                  {member.research_domains && (
-                    <p className="text-xs text-gray-600 pt-1 line-clamp-2">{member.research_domains}</p>
-                  )}
-                </div>
-              </article>
-            ))}
+                </article>
+              )
+            })}
           </div>
         )}
       </section>

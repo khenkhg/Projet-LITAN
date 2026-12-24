@@ -1,7 +1,9 @@
 from django.db import transaction
 from django.db.models.deletion import ProtectedError
+from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext_lazy as _
 from rest_framework import status, permissions
+from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -13,8 +15,13 @@ from apps.accounts.permissions import (
     is_approved_user,
     is_director_or_admin,
 )
-from .models import Team, TeamSlugRedirect
-from .serializers import TeamSerializer
+from .models import Team, TeamMembership, TeamSlugRedirect
+from .serializers import (
+    TeamMemberAddSerializer,
+    TeamMemberRoleSerializer,
+    TeamSerializer,
+    serialize_team_member,
+)
 
 
 DIRECTOR_ONLY_FIELDS = ("name", "slug", "acronym", "leader")
@@ -115,6 +122,91 @@ class TeamViewSet(ModelViewSet):
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=True, methods=["post"], url_path="members")
+    def add_member(self, request, pk=None):
+        """
+        Add an approved member to this team (director/site admin only).
+        Reactivates an existing inactive membership if present.
+        """
+        team = self.get_object()
+        serializer = TeamMemberAddSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        member_user = serializer.validated_data["user"]
+        role_in_team = serializer.validated_data["role_in_team"]
+
+        existing = TeamMembership.objects.filter(team=team, user=member_user).first()
+        if existing:
+            if existing.is_active:
+                return Response(
+                    {"detail": _("Ce membre fait déjà partie de cette équipe.")},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            existing.is_active = True
+            existing.role_in_team = role_in_team
+            existing.save(update_fields=["is_active", "role_in_team"])
+            existing = (
+                TeamMembership.objects.select_related("user", "user__profile")
+                .get(pk=existing.pk)
+            )
+            return Response(
+                serialize_team_member(existing, request),
+                status=status.HTTP_200_OK,
+            )
+
+        membership = TeamMembership.objects.create(
+            team=team,
+            user=member_user,
+            role_in_team=role_in_team,
+            is_active=True,
+        )
+        membership = (
+            TeamMembership.objects.select_related("user", "user__profile")
+            .get(pk=membership.pk)
+        )
+        return Response(
+            serialize_team_member(membership, request),
+            status=status.HTTP_201_CREATED,
+        )
+
+    @action(detail=True, methods=["patch", "delete"], url_path=r"members/(?P<user_id>\d+)")
+    def manage_member(self, request, pk=None, user_id=None):
+        """
+        Update a member's role or remove them from this team (director/site admin only).
+        Refuses removing the team's current leader until another leader is assigned.
+        """
+        team = self.get_object()
+        membership = get_object_or_404(
+            TeamMembership.objects.select_related("user", "user__profile"),
+            team=team,
+            user_id=user_id,
+            is_active=True,
+        )
+
+        if request.method == "PATCH":
+            serializer = TeamMemberRoleSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            membership.role_in_team = serializer.validated_data["role_in_team"]
+            membership.save(update_fields=["role_in_team"])
+            return Response(
+                serialize_team_member(membership, request),
+                status=status.HTTP_200_OK,
+            )
+
+        # DELETE
+        if team.leader_id == membership.user_id:
+            return Response(
+                {
+                    "detail": _(
+                        "Impossible de retirer le responsable actuel de l'équipe. "
+                        "Désignez d'abord un autre responsable."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        membership.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

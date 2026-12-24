@@ -151,7 +151,20 @@
     "updateSuccess": "Team updated successfully.",
     "saveError": "Unable to save team.",
     "deleteError": "Unable to delete team.",
-    "confirmDelete": "Delete team \"{{name}}\"? Linked memberships and redirects will be removed. News and publications will be kept. Deletion is blocked if offers are still linked."
+    "confirmDelete": "Delete team \"{{name}}\"? Linked memberships and redirects will be removed. News and publications will be kept. Deletion is blocked if offers are still linked.",
+    "addMember": "Add member",
+    "memberField": "Approved member",
+    "selectMemberPlaceholder": "Select a member…",
+    "selectMemberError": "Please select a member.",
+    "roleInTeamField": "Role in team",
+    "roleInTeamPlaceholder": "E.g. Researcher, PhD student",
+    "editRole": "Edit role",
+    "removeMember": "Remove",
+    "confirmRemoveMember": "Remove \"{{name}}\" from this team? Their account will not be deleted.",
+    "memberAddedSuccess": "Member added to the team.",
+    "memberUpdatedSuccess": "Role updated.",
+    "memberRemovedSuccess": "Member removed from the team.",
+    "memberActionError": "Unable to update team members."
   },
   "publications": {
     "title": "Publications",

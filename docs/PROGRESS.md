@@ -163,6 +163,14 @@
 - `frontend/src/pages/ContactPage.tsx`: Added director/site-admin **Modifier les coordonnées** inline form (sends only `contact_email`, `contact_phone`, `address`, `map_embed_url`, preserving `name` & `presentation`), safe `https://` guard on the map `<iframe>`, and `role="alert"` error / `role="status"` success banners.
 - `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `laboratory.*` and `contact.*` translation keys.
 
+### Batch 6.8 — Team Membership Management (Director / Site Admin Only)
+- `backend/apps/teams/serializers.py`: Extracted `serialize_team_member` helper (no email, respects Law 18-07 `photo`/`research_domains` visibility) and added `TeamMemberAddSerializer` (`APPROVED` users only) & `TeamMemberRoleSerializer`.
+- `backend/apps/teams/views.py`: Added `IsDirectorOrAdmin`-only actions on `TeamViewSet` — `POST /api/teams/<id>/members/` (rejects duplicates with `400`, reactivates inactive memberships), `PATCH /api/teams/<id>/members/<user_id>/` (updates `role_in_team`), and `DELETE /api/teams/<id>/members/<user_id>/` (keeps user account; **blocks removing the team's current leader with HTTP 400 until another leader is assigned**). **Decision:** only approved directors/site admins manage team memberships, **not** team leaders.
+- `backend/apps/teams/tests/test_teams_api.py`: Added 3 tests covering director/site-admin add/role-update/remove + reactivation + `400` on duplicate/pending/rejected/unknown users, blocking removal of current leader until another leader is assigned, and `403` for visitor/pending/rejected/ordinary member/**own team leader**/**other team leader**/pending director/rejected director.
+- `frontend/src/hooks/useTeams.ts`: Added `addTeamMember`, `updateTeamMember`, and `removeTeamMember` mutations invalidating `['teams']`, `['team']`, `['members']`, and `['member-by-slug']`.
+- `frontend/src/pages/TeamDetailPage.tsx`: Added director/site-admin-only **Ajouter un membre** form, inline **Modifier le rôle** editor, and confirmed **Retirer** button with `role="status"`/`role="alert"` feedback.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `teams.*` membership translation keys.
+
 ---
 
 ## 2. Extra Fixes (beyond original work list)
@@ -188,8 +196,8 @@
 ---
 
 ## 3. Tests & Build
-- **Backend tests:** Full suite at end of Batch 6.7: **92 passed, 0 failed** (8 warnings). Includes 3 new tests in `lab_settings/tests/test_lab_settings.py`.
-- **Frontend build:** `docker compose up -d --build frontend` **passed** at end of Batch 6.7 (including `tsc && vite build`).
+- **Backend tests:** Full suite at end of Batch 6.8: **95 passed, 0 failed** (8 warnings). Includes 3 new tests in `teams/tests/test_teams_api.py`.
+- **Frontend build:** `docker compose up -d --build frontend` **passed** at end of Batch 6.8 (including `tsc && vite build`).
 - **Public API smoke check**: 9/9 public endpoints returned HTTP 200 JSON (verified at end of Batch 3); `/api/equipment/`, `/api/equipment/1/`, and `/media/equipment/photos/photo-test_MUYu1hs.png` verified HTTP 200 after Nginx media mount fix.
 
 ---
@@ -213,4 +221,5 @@
 - **`Leader` / `author.member` / `supervisor_name` omit `email` and hide non-`APPROVED` users.**
 - **Known issue (not changed yet):** `settings.py` has `SOCIALACCOUNT_LOGIN_ON_GET = True`.
 - **Existing `test_litan` DB:** Run pytest with `--reuse-db`.
+- **Team membership management:** Only approved directors and site admins can add, remove, or change the role of team members; team leaders cannot manage memberships (they edit only their team's `description` and `research_axes`). Removing a team's current leader is blocked until another leader is assigned.
 - **Schema quirk noted (not changed, needs model approval):** `Team.acronym` is unique and non-null, so two teams cannot both have an empty `acronym=""`.

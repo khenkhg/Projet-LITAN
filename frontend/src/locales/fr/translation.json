@@ -151,7 +151,20 @@
     "updateSuccess": "Équipe mise à jour avec succès.",
     "saveError": "Impossible d'enregistrer l'équipe.",
     "deleteError": "Impossible de supprimer l'équipe.",
-    "confirmDelete": "Supprimer l'équipe « {{name}} » ? Les appartenances et redirections liées seront supprimées. Les actualités et publications seront conservées. La suppression sera bloquée si des offres sont liées."
+    "confirmDelete": "Supprimer l'équipe « {{name}} » ? Les appartenances et redirections liées seront supprimées. Les actualités et publications seront conservées. La suppression sera bloquée si des offres sont liées.",
+    "addMember": "Ajouter un membre",
+    "memberField": "Membre approuvé",
+    "selectMemberPlaceholder": "Sélectionner un membre…",
+    "selectMemberError": "Veuillez sélectionner un membre.",
+    "roleInTeamField": "Rôle dans l'équipe",
+    "roleInTeamPlaceholder": "Ex. : Chercheur, Doctorant",
+    "editRole": "Modifier le rôle",
+    "removeMember": "Retirer",
+    "confirmRemoveMember": "Retirer « {{name}} » de cette équipe ? Son compte ne sera pas supprimé.",
+    "memberAddedSuccess": "Membre ajouté à l'équipe.",
+    "memberUpdatedSuccess": "Rôle mis à jour.",
+    "memberRemovedSuccess": "Membre retiré de l'équipe.",
+    "memberActionError": "Impossible de mettre à jour les membres de l'équipe."
   },
   "publications": {
     "title": "Publications",

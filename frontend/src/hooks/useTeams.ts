@@ -106,6 +106,57 @@ export function useTeams() {
     },
   })
 
+  const invalidateMembershipQueries = (teamId: number) => {
+    queryClient.invalidateQueries({ queryKey: ['teams'] })
+    queryClient.invalidateQueries({ queryKey: ['team', teamId] })
+    queryClient.invalidateQueries({ queryKey: ['members'] })
+    queryClient.invalidateQueries({ queryKey: ['member-by-slug'] })
+  }
+
+  const addMemberMutation = useMutation({
+    mutationFn: async ({
+      teamId,
+      userId,
+      role_in_team,
+    }: {
+      teamId: number
+      userId: number
+      role_in_team: string
+    }) => {
+      const response = await api.post<TeamMember>(`/teams/${teamId}/members/`, {
+        user: userId,
+        role_in_team,
+      })
+      return response.data
+    },
+    onSuccess: (_, variables) => invalidateMembershipQueries(variables.teamId),
+  })
+
+  const updateMemberMutation = useMutation({
+    mutationFn: async ({
+      teamId,
+      userId,
+      role_in_team,
+    }: {
+      teamId: number
+      userId: number
+      role_in_team: string
+    }) => {
+      const response = await api.patch<TeamMember>(`/teams/${teamId}/members/${userId}/`, {
+        role_in_team,
+      })
+      return response.data
+    },
+    onSuccess: (_, variables) => invalidateMembershipQueries(variables.teamId),
+  })
+
+  const removeMemberMutation = useMutation({
+    mutationFn: async ({ teamId, userId }: { teamId: number; userId: number }) => {
+      await api.delete(`/teams/${teamId}/members/${userId}/`)
+    },
+    onSuccess: (_, variables) => invalidateMembershipQueries(variables.teamId),
+  })
+
   return {
     teams,
     isLoading,
@@ -117,6 +168,12 @@ export function useTeams() {
     isUpdating: updateMutation.isPending,
     deleteTeam: deleteMutation.mutateAsync,
     isDeleting: deleteMutation.isPending,
+    addTeamMember: addMemberMutation.mutateAsync,
+    isAddingMember: addMemberMutation.isPending,
+    updateTeamMember: updateMemberMutation.mutateAsync,
+    isUpdatingMember: updateMemberMutation.isPending,
+    removeTeamMember: removeMemberMutation.mutateAsync,
+    isRemovingMember: removeMemberMutation.isPending,
   }
 }
 

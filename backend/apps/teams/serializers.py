@@ -5,6 +5,33 @@ from apps.accounts.serializers import _can_see, _get_viewer_tier
 from .models import Team, TeamMembership, TeamSlugRedirect
 
 
+def serialize_team_member(membership, request=None):
+    """Safe public representation of an active team membership (never exposes email)."""
+    user = membership.user
+    profile = getattr(user, "profile", None)
+    entry = {
+        "id": user.id,
+        "first_name": user.first_name,
+        "last_name": user.last_name,
+        "full_name": user.get_full_name() or "",
+        "member_type": user.member_type,
+        "role_in_team": membership.role_in_team,
+        "slug": profile.slug if profile else None,
+    }
+    if profile:
+        tier = _get_viewer_tier(request, user.id)
+        if _can_see(profile.photo_visibility, tier) and profile.photo:
+            photo_url = profile.photo.url
+            entry["photo"] = (
+                request.build_absolute_uri(photo_url)
+                if request is not None
+                else photo_url
+            )
+        if _can_see(profile.research_domains_visibility, tier) and profile.research_domains:
+            entry["research_domains"] = profile.research_domains
+    return entry
+
+
 class TeamLeaderSerializer(serializers.Serializer):
     """Safe public representation of a team leader (never exposes email)."""
 
@@ -90,33 +117,7 @@ class TeamSerializer(serializers.ModelSerializer):
             .select_related("user", "user__profile")
             .order_by("user__last_name", "user__first_name")
         )
-        result = []
-        for m in memberships:
-            user = m.user
-            profile = getattr(user, "profile", None)
-            # Never expose emails or private/internal fields without permission.
-            entry = {
-                "id": user.id,
-                "first_name": user.first_name,
-                "last_name": user.last_name,
-                "full_name": user.get_full_name() or "",
-                "member_type": user.member_type,
-                "role_in_team": m.role_in_team,
-                "slug": profile.slug if profile else None,
-            }
-            if profile:
-                tier = _get_viewer_tier(request, user.id)
-                if _can_see(profile.photo_visibility, tier) and profile.photo:
-                    photo_url = profile.photo.url
-                    entry["photo"] = (
-                        request.build_absolute_uri(photo_url)
-                        if request is not None
-                        else photo_url
-                    )
-                if _can_see(profile.research_domains_visibility, tier) and profile.research_domains:
-                    entry["research_domains"] = profile.research_domains
-            result.append(entry)
-        return result
+        return [serialize_team_member(m, request) for m in memberships]
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
@@ -126,6 +127,31 @@ class TeamSerializer(serializers.ModelSerializer):
         else:
             data["leader"] = None
         return data
+
+
+class TeamMemberAddSerializer(serializers.Serializer):
+    """Input serializer for adding an approved member to a team."""
+
+    user = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.filter(status=AccountStatus.APPROVED)
+    )
+    role_in_team = serializers.CharField(
+        max_length=100, required=False, allow_blank=True, default=""
+    )
+
+    def validate_role_in_team(self, value):
+        return (value or "").strip()
+
+
+class TeamMemberRoleSerializer(serializers.Serializer):
+    """Input serializer for updating a team member's role."""
+
+    role_in_team = serializers.CharField(
+        max_length=100, required=False, allow_blank=True, default=""
+    )
+
+    def validate_role_in_team(self, value):
+        return (value or "").strip()
 
 
 class TeamMembershipSerializer(serializers.ModelSerializer):
