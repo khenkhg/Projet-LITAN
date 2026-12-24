@@ -171,6 +171,13 @@
 - `frontend/src/pages/TeamDetailPage.tsx`: Added director/site-admin-only **Ajouter un membre** form, inline **Modifier le rôle** editor, and confirmed **Retirer** button with `role="status"`/`role="alert"` feedback.
 - `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `teams.*` membership translation keys.
 
+### Batch 6.9 — Password Login Gate (`DJANGO_ENABLE_PASSWORD_LOGIN`)
+- `backend/config/settings.py`: Added `ENABLE_PASSWORD_LOGIN` read from `DJANGO_ENABLE_PASSWORD_LOGIN` (default `False`, completely independent of `DEBUG`).
+- `backend/config/urls.py`: Added `_password_auth_guard` wrapping `/accounts/login/`, `/accounts/reauthenticate/`, `/accounts/password/change/`, `/accounts/password/set/`, and `/accounts/password/reset/` (and done/key sub-routes) before `include("allauth.urls")`, returning HTTP `403` JSON when disabled. Google OAuth (`/accounts/google/login/`) and Django admin (`/admin/login/` via `ModelBackend`) remain enabled.
+- `backend/apps/accounts/adapters.py`: Overrode `LitanAccountAdapter.pre_login()` to refuse `status=REJECTED` accounts (`403` JSON) even when password login is enabled for local demo testing.
+- `.env.example`: Documented `DJANGO_ENABLE_PASSWORD_LOGIN=False`.
+- `backend/apps/accounts/tests/test_password_login_gate.py` *(new)*: 4 tests verifying default `False` independent of `DEBUG=True`, all password routes blocked when `False`, Google login and `/admin/login/` still working when `False`, and approved-allowed / `REJECTED`-refused behavior when `True`.
+
 ---
 
 ## 2. Extra Fixes (beyond original work list)
@@ -196,7 +203,7 @@
 ---
 
 ## 3. Tests & Build
-- **Backend tests:** Full suite at end of Batch 6.8: **95 passed, 0 failed** (8 warnings). Includes 3 new tests in `teams/tests/test_teams_api.py`.
+- **Backend tests:** Full suite at end of Batch 6.9: **99 passed, 0 failed** (8 warnings). Includes 4 new tests in `accounts/tests/test_password_login_gate.py`.
 - **Frontend build:** `docker compose up -d --build frontend` **passed** at end of Batch 6.8 (including `tsc && vite build`).
 - **Public API smoke check**: 9/9 public endpoints returned HTTP 200 JSON (verified at end of Batch 3); `/api/equipment/`, `/api/equipment/1/`, and `/media/equipment/photos/photo-test_MUYu1hs.png` verified HTTP 200 after Nginx media mount fix.
 
