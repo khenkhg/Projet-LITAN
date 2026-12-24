@@ -146,6 +146,14 @@
 - `frontend/src/pages/LinksPage.tsx`: Added **Ajouter un lien** / Edit / Delete UI (with confirmation dialog and `role="alert"` error banners) visible only to approved directors/site admins, and restricted clickable URLs to `http://`/`https://`.
 - `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `links.*` translation keys.
 
+### Batch 6.6 — Equipment & Photos Management (Director / Site Admin)
+- `backend/apps/equipment/views.py`: Converted `EquipmentViewSet` to `ModelViewSet` with `AllowAny` reads and `IsDirectorOrAdmin` writes; added `POST /api/equipment/<id>/photos/` (multipart, validated via `EquipmentPhotoSerializer` → `validate_image_upload` for size, extension, and real Pillow image content) and `DELETE /api/equipment/<id>/photos/<photo_id>/`.
+- `backend/apps/equipment/serializers.py`: Auto-generates unique slugs (<= 100 chars) on create, preserves existing slug on rename, validates `booking_url` is `http://`/`https://` only, and validates `specifications` is a JSON object of scalar values.
+- `backend/apps/equipment/tests/test_equipment_api.py`: Kept both existing tests and added 3 tests covering director/site-admin CRUD + slug preservation + invalid `booking_url`/`specifications`, photo upload validation (valid PNG, bad extension, fake image, oversized) + delete, and `403` for visitor/pending/rejected/ordinary member/team leader/pending director/rejected director.
+- `frontend/src/hooks/useEquipment.ts`: Fetches all pages of `/api/equipment/` and adds `addEquipment`/`updateEquipment`/`deleteEquipment`/`uploadPhoto`/`deletePhoto` async mutations with query invalidation.
+- `frontend/src/pages/EquipmentPage.tsx` & `EquipmentDetailPage.tsx`: Added director/site-admin create/edit/delete forms (with key-value specs editor and confirmation prompts before deleting equipment or a photo), photo upload/delete UI, and `role="alert"` error banners.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `equipment.*` translation keys.
+
 ---
 
 ## 2. Extra Fixes (beyond original work list)
@@ -171,8 +179,8 @@
 ---
 
 ## 3. Tests & Build
-- **Backend tests:** Full suite at end of Batch 6.5: **86 passed, 0 failed** (8 warnings). Includes 3 new tests in `useful_links/tests/test_useful_links_api.py`.
-- **Frontend build:** `docker compose up -d --build frontend` **passed** at end of Batch 6.5 (including `tsc && vite build`).
+- **Backend tests:** Full suite at end of Batch 6.6: **89 passed, 0 failed** (8 warnings). Includes 3 new tests in `equipment/tests/test_equipment_api.py`.
+- **Frontend build:** `docker compose up -d --build frontend` **passed** at end of Batch 6.6 (including `tsc && vite build`).
 - **Public API smoke check**: 9/9 public endpoints returned HTTP 200 JSON (verified at end of Batch 3); `/api/equipment/`, `/api/equipment/1/`, and `/media/equipment/photos/photo-test_MUYu1hs.png` verified HTTP 200 after Nginx media mount fix.
 
 ---
