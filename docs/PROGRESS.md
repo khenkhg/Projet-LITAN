@@ -1,7 +1,7 @@
 # LITAN Website — Relay Progress Log (`docs/PROGRESS.md`)
 
 **Branch:** `Sarah` (Turn 6 of 6)
-**Current status:** Batch 1–5 & 6.1–6.4 (Member works on `/mon-profil`, Team page editor & `/equipes/:slug`, News publishing, Individual member page `/membres/:slug`) COMPLETE. All planned Phase 1 ("essentiel") code items are complete pending final team confirmations & manual browser QA.
+**Current status:** Batch 1–5 & 6.1–6.7 (Member works on `/mon-profil`, Team page editor & `/equipes/:slug`, News publishing, Individual member page `/membres/:slug`, Useful links, Equipment & photos, Lab settings on `/laboratoire` & `/contact`) COMPLETE. All planned Phase 1 ("essentiel") code items are complete pending final team confirmations & manual browser QA.
 
 ---
 
@@ -154,6 +154,15 @@
 - `frontend/src/pages/EquipmentPage.tsx` & `EquipmentDetailPage.tsx`: Added director/site-admin create/edit/delete forms (with key-value specs editor and confirmation prompts before deleting equipment or a photo), photo upload/delete UI, and `role="alert"` error banners.
 - `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `equipment.*` translation keys.
 
+### Batch 6.7 — Lab Settings Editing on `/laboratoire` & `/contact` (Director / Site Admin)
+- `backend/apps/lab_settings/serializers.py` *(new)*: Added `LabSettingsSerializer` validating non-blank `name`, `contact_email`, and safe `https://` `map_embed_url` (empty string allowed to clear the map; rejects `http://`, `javascript:`, `data:`, `ftp://`, and malformed/whitespace URLs).
+- `backend/apps/lab_settings/views.py`: Added `PATCH` (`partial=True`, preserving omitted fields) and `PUT` on `LabSettingsView` restricted to `IsDirectorOrAdmin` (`GET` remains `AllowAny`).
+- `backend/apps/lab_settings/tests/test_lab_settings.py`: Kept existing test and added 3 tests covering director/site-admin partial updates preserving untouched fields, `403` for visitor/pending/rejected/ordinary member/team leader/pending director/rejected director, and validation of `map_embed_url`/`contact_email`/`name` (including clearing map URL).
+- `frontend/src/hooks/useLabSettings.ts`: Added `updateLabSettings` mutation (`PATCH /api/lab-settings/`).
+- `frontend/src/pages/LaboratoryPage.tsx`: Added director/site-admin **Modifier la présentation** inline form (sends only `name` and `presentation`, preserving contact info & map URL) with `role="alert"` error / `role="status"` success banners.
+- `frontend/src/pages/ContactPage.tsx`: Added director/site-admin **Modifier les coordonnées** inline form (sends only `contact_email`, `contact_phone`, `address`, `map_embed_url`, preserving `name` & `presentation`), safe `https://` guard on the map `<iframe>`, and `role="alert"` error / `role="status"` success banners.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `laboratory.*` and `contact.*` translation keys.
+
 ---
 
 ## 2. Extra Fixes (beyond original work list)
@@ -179,8 +188,8 @@
 ---
 
 ## 3. Tests & Build
-- **Backend tests:** Full suite at end of Batch 6.6: **89 passed, 0 failed** (8 warnings). Includes 3 new tests in `equipment/tests/test_equipment_api.py`.
-- **Frontend build:** `docker compose up -d --build frontend` **passed** at end of Batch 6.6 (including `tsc && vite build`).
+- **Backend tests:** Full suite at end of Batch 6.7: **92 passed, 0 failed** (8 warnings). Includes 3 new tests in `lab_settings/tests/test_lab_settings.py`.
+- **Frontend build:** `docker compose up -d --build frontend` **passed** at end of Batch 6.7 (including `tsc && vite build`).
 - **Public API smoke check**: 9/9 public endpoints returned HTTP 200 JSON (verified at end of Batch 3); `/api/equipment/`, `/api/equipment/1/`, and `/media/equipment/photos/photo-test_MUYu1hs.png` verified HTTP 200 after Nginx media mount fix.
 
 ---

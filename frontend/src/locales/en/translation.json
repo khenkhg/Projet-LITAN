@@ -39,7 +39,13 @@
   },
   "laboratory": {
     "title": "About the Laboratory",
-    "noPresentation": "The laboratory presentation will be available soon."
+    "noPresentation": "The laboratory presentation will be available soon.",
+    "editButton": "Edit presentation",
+    "nameField": "Laboratory name",
+    "presentationField": "Presentation",
+    "nameRequired": "Laboratory name cannot be empty.",
+    "saveSuccess": "Presentation saved successfully.",
+    "saveError": "Unable to save presentation."
   },
   "news": {
     "title": "Laboratory News",
@@ -294,7 +300,13 @@
     "email": "Email",
     "phone": "Phone",
     "address": "Address",
-    "mapTitle": "Laboratory location"
+    "mapTitle": "Laboratory location",
+    "editButton": "Edit contact details",
+    "mapUrlField": "Embedded map URL (https://)",
+    "mapUrlHint": "Optional. Only a secure URL starting with https:// is allowed.",
+    "invalidMapUrl": "Only a secure map URL starting with https:// is allowed.",
+    "saveSuccess": "Contact details saved successfully.",
+    "saveError": "Unable to save contact details."
   },
   "director": {
     "title": "Pending Account Approvals",

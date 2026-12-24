@@ -39,7 +39,13 @@
   },
   "laboratory": {
     "title": "Présentation du laboratoire",
-    "noPresentation": "La présentation du laboratoire sera bientôt disponible."
+    "noPresentation": "La présentation du laboratoire sera bientôt disponible.",
+    "editButton": "Modifier la présentation",
+    "nameField": "Nom du laboratoire",
+    "presentationField": "Présentation",
+    "nameRequired": "Le nom du laboratoire ne peut pas être vide.",
+    "saveSuccess": "Présentation enregistrée avec succès.",
+    "saveError": "Impossible d'enregistrer la présentation."
   },
   "news": {
     "title": "Actualités du laboratoire",
@@ -294,7 +300,13 @@
     "email": "E-mail",
     "phone": "Téléphone",
     "address": "Adresse",
-    "mapTitle": "Localisation du laboratoire"
+    "mapTitle": "Localisation du laboratoire",
+    "editButton": "Modifier les coordonnées",
+    "mapUrlField": "URL de carte intégrée (https://)",
+    "mapUrlHint": "Optionnel. Seule une URL sécurisée commençant par https:// est autorisée.",
+    "invalidMapUrl": "Seule une URL de carte sécurisée commençant par https:// est autorisée.",
+    "saveSuccess": "Coordonnées enregistrées avec succès.",
+    "saveError": "Impossible d'enregistrer les coordonnées."
   },
   "director": {
     "title": "Validation des comptes en attente",
