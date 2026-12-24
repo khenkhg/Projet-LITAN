@@ -244,7 +244,22 @@
   "links": {
     "title": "Liens utiles",
     "category": "Catégorie",
-    "membersOnly": "Membres uniquement"
+    "membersOnly": "Membres uniquement",
+    "addLink": "Ajouter un lien",
+    "editLink": "Modifier le lien",
+    "titleField": "Titre",
+    "urlField": "URL (http:// ou https://)",
+    "descriptionField": "Description",
+    "orderField": "Ordre d'affichage",
+    "internalLabel": "Réservé aux membres connectés et approuvés",
+    "requiredFieldsError": "Le titre et l'URL sont obligatoires.",
+    "invalidUrlError": "Seules les URLs commençant par http:// ou https:// sont autorisées.",
+    "createSuccess": "Lien ajouté avec succès.",
+    "updateSuccess": "Lien mis à jour avec succès.",
+    "deleteSuccess": "Lien supprimé.",
+    "saveError": "Impossible d'enregistrer le lien.",
+    "deleteError": "Impossible de supprimer le lien.",
+    "confirmDelete": "Supprimer le lien « {{title}} » ?"
   },
   "contact": {
     "title": "Contact",

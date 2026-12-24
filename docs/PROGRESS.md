@@ -138,6 +138,14 @@
 - `frontend/src/pages/MembersPage.tsx` & `TeamDetailPage.tsx`: Linked directory and team member cards to `/membres/:slug`.
 - `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `members.*` keys.
 
+### Batch 6.5 — Useful Links Management (Director / Site Admin)
+- `backend/apps/useful_links/views.py`: Converted `UsefulLinkViewSet` to `ModelViewSet` with `AllowAny` reads (still hiding `is_internal=True` from visitors, pending, and rejected users) and `IsDirectorOrAdmin` writes (`create`/`update`/`partial_update`/`destroy`).
+- `backend/apps/useful_links/serializers.py`: Added `validate_url` allowing only `http://` and `https://` URLs on both create and update.
+- `backend/apps/useful_links/tests/test_useful_links_api.py`: Kept internal-visibility test and added 3 tests covering director/site-admin CRUD, `403` for visitor/pending/rejected/ordinary member/team leader/pending director/rejected director, and non-`http(s)` URL rejection (`400`) on both create and update.
+- `frontend/src/hooks/useUsefulLinks.ts`: Updated to fetch all pages of `/api/useful-links/` and added `createLink`/`updateLink`/`deleteLink` mutations.
+- `frontend/src/pages/LinksPage.tsx`: Added **Ajouter un lien** / Edit / Delete UI (with confirmation dialog and `role="alert"` error banners) visible only to approved directors/site admins, and restricted clickable URLs to `http://`/`https://`.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `links.*` translation keys.
+
 ---
 
 ## 2. Extra Fixes (beyond original work list)
@@ -163,8 +171,8 @@
 ---
 
 ## 3. Tests & Build
-- **Backend tests:** Full suite at end of Batch 6.4: **83 passed, 0 failed** (8 warnings). Includes 5 new tests in `accounts/tests/test_member_detail_api.py`.
-- **Frontend build:** `docker compose up -d --build frontend` **passed** at end of Batch 6.4 (including `tsc && vite build`).
+- **Backend tests:** Full suite at end of Batch 6.5: **86 passed, 0 failed** (8 warnings). Includes 3 new tests in `useful_links/tests/test_useful_links_api.py`.
+- **Frontend build:** `docker compose up -d --build frontend` **passed** at end of Batch 6.5 (including `tsc && vite build`).
 - **Public API smoke check**: 9/9 public endpoints returned HTTP 200 JSON (verified at end of Batch 3); `/api/equipment/`, `/api/equipment/1/`, and `/media/equipment/photos/photo-test_MUYu1hs.png` verified HTTP 200 after Nginx media mount fix.
 
 ---
