@@ -1,7 +1,7 @@
 # LITAN Website — Relay Progress Log (`docs/PROGRESS.md`)
 
 **Branch:** `Sarah` (Turn 6 of 6)
-**Current status:** Batch 1–5 & 6.1 (Member works UI on `/mon-profil`) COMPLETE. Remaining Phase 1 ("essentiel") UIs: team page editor, news publishing.
+**Current status:** Batch 1–5, 6.1 (Member works UI on `/mon-profil`) & 6.2 (Team page editor, detail page `/equipes/:slug`, `?team=` filter) COMPLETE. Remaining Phase 1 ("essentiel") UI: news publishing.
 
 ---
 
@@ -110,6 +110,16 @@
 - `frontend/src/components/profile/MemberWorksSection.tsx` *(new)* & `frontend/src/pages/ProfileEditPage.tsx`: Added "Mes travaux" section on `/mon-profil` with category, title, status, visibility, include-in-CV, and optional fields (description, role, institution/partner, start/end dates, order), date validation, and delete confirmation.
 - `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `works.*` translation keys.
 
+### Batch 6.2 — Team Page Editor, Detail Page (`/equipes/:slug`) & `?team=` Publications Filter
+- `backend/apps/teams/views.py`: Converted `TeamViewSet` to `ModelViewSet` with `AllowAny` reads, `IsDirectorOrAdmin` create/delete, and `CanEditTeam` updates (`description` & `research_axes` for own team's approved leader; all fields for director/admin). Returns `403` if a non-director tries to change `name`, `slug`, `acronym`, or `leader`. Creates `TeamSlugRedirect` automatically when `slug` changes (cleaning up reverse redirect loops). Catches `ProtectedError` on delete (HTTP 400 when offers exist). Added `id` to `TeamSlugRedirectView` response.
+- `backend/apps/teams/serializers.py`: Made `leader` writable by approved users only (still serialized safely without `email`, `null` if unapproved). Added read-only `members` containing only active memberships of `APPROVED` users, never exposing emails, and enforcing Law 18-07 visibility on `photo` & `research_domains` via `_get_viewer_tier`/`_can_see`. Added `validate_research_axes` and `validate_acronym` (returns HTTP 400 instead of HTTP 500 on duplicate/empty acronym; no model/migration changes).
+- `backend/apps/teams/tests/test_teams_api.py`: Added 7 tests covering leader edit of description/axes, 403 on leader rename/acronym/leader/create/delete, 403 for visitor/pending/rejected/ordinary member/other team leader, director create/rename/redirect/delete, duplicate empty acronym HTTP 400, delete blocked by offers HTTP 400, and Law 18-07 member visibility (active & approved only, no email).
+- `frontend/src/hooks/useTeams.ts`: Added `TeamMember`, `createTeam`/`updateTeam`/`deleteTeam` mutations, and `useTeamBySlug` (handles redirect resolution).
+- `frontend/src/pages/TeamDetailPage.tsx` *(new)* & `frontend/src/App.tsx`: Added `/equipes/:slug` with automatic `<Navigate>` redirect for old slugs, summary, research axes, leader, active approved members, team publications + `/publications?team=<slug>` link, inline editor (leader: description & axes; director/admin: all fields), and confirmed delete button for director/admin.
+- `frontend/src/pages/TeamsPage.tsx`: Linked cards to `/equipes/:slug` and added director/admin team creation form.
+- `frontend/src/pages/PublicationsPage.tsx`: Read and sync `?team=` URL query parameter via `useSearchParams()`.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `teams.*` translation keys.
+
 ---
 
 ## 2. Extra Fixes (beyond original work list)
@@ -135,8 +145,8 @@
 ---
 
 ## 3. Tests & Build
-- **Backend tests:** Full suite at end of Batch 6.1: **65 passed, 0 failed** (8 warnings). Includes 4 new tests in `works/tests/test_works_api.py`.
-- **Frontend build:** `docker compose up -d --build frontend` **passed** at end of Batch 6.1 (including `tsc && vite build`).
+- **Backend tests:** Full suite at end of Batch 6.2: **72 passed, 0 failed** (8 warnings). Includes 7 new tests in `teams/tests/test_teams_api.py`.
+- **Frontend build:** `docker compose up -d --build frontend` **passed** at end of Batch 6.2 (including `tsc && vite build`).
 - **Public API smoke check**: 9/9 public endpoints returned HTTP 200 JSON (verified at end of Batch 3); `/api/equipment/`, `/api/equipment/1/`, and `/media/equipment/photos/photo-test_MUYu1hs.png` verified HTTP 200 after Nginx media mount fix.
 
 ---
@@ -145,7 +155,7 @@
 - **Phase 1 remaining confirmations / items not built here:**
   - Confirm official full expansion of **LITAN** with the team (not spelled out in `docs/cahier_des_charges.pdf`; previously `README.md` said `Nâama` while `frontend/src/locales/fr/translation.json` line 32 says `"Laboratoire d'Informatique et Technologies Avancées du Numérique"` — kept only `LITAN` in `README.md`).
   - Manual visual check of `/direction/comptes`, mobile drawer, and keyboard navigation in a live browser (not performed here).
-  - Phase 1 member-facing CRUD UIs not yet built as dedicated pages (still manageable via Django Admin / API): team page editor for team leaders, news publishing UI for team leaders/directors.
+  - Phase 1 member-facing CRUD UI not yet built as a dedicated page (still manageable via Django Admin / API): news publishing UI for team leaders/directors.
   - Known issue (not changed): `settings.py` has `SOCIALACCOUNT_LOGIN_ON_GET = True`.
   - Phase 2/3 items (out of scope for Phase 1): events calendar, research project pages, global search, multiple CV templates & English CV, ORCID import, external associate account workflow, online offer applications, dashboard/stats, annual PDF report, deployment guide/user guides/"note de choix".
 

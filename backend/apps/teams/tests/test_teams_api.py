@@ -63,3 +63,246 @@ class TestTeamSlugRedirectAPI:
         res = api_client.get(reverse("team-detail", args=[team.id]))
         assert res.status_code == 200
         assert res.data["leader"] is None
+
+
+@pytest.mark.django_db
+class TestTeamPermissionsAndDetails:
+    @pytest.fixture
+    def setup_data(self, db):
+        from apps.accounts.models import AccountStatus, MemberProfile, User, VisibilityLevel
+        from apps.teams.models import TeamMembership
+
+        leader1 = User.objects.create(
+            email="leader1@estin.dz",
+            username="leader1@estin.dz",
+            first_name="Lina",
+            last_name="Benali",
+            status=AccountStatus.APPROVED,
+        )
+        leader2 = User.objects.create(
+            email="leader2@estin.dz",
+            username="leader2@estin.dz",
+            first_name="Karim",
+            last_name="Saadi",
+            status=AccountStatus.APPROVED,
+        )
+        member = User.objects.create(
+            email="member@estin.dz",
+            username="member@estin.dz",
+            first_name="Sami",
+            last_name="Haddad",
+            status=AccountStatus.APPROVED,
+        )
+        pending = User.objects.create(
+            email="pending@estin.dz",
+            username="pending@estin.dz",
+            first_name="Pend",
+            last_name="Ing",
+            status=AccountStatus.PENDING,
+        )
+        rejected = User.objects.create(
+            email="rejected@estin.dz",
+            username="rejected@estin.dz",
+            first_name="Rej",
+            last_name="Ected",
+            status=AccountStatus.REJECTED,
+        )
+        director = User.objects.create(
+            email="director@estin.dz",
+            username="director@estin.dz",
+            first_name="Dir",
+            last_name="LITAN",
+            status=AccountStatus.APPROVED,
+            is_director=True,
+        )
+
+        # Profiles with distinct visibility levels
+        MemberProfile.objects.update_or_create(
+            user=leader1,
+            defaults={
+                "slug": "lina-benali",
+                "research_domains": "Machine Learning",
+                "research_domains_visibility": VisibilityLevel.PUBLIC,
+            },
+        )
+        MemberProfile.objects.update_or_create(
+            user=member,
+            defaults={
+                "slug": "sami-haddad",
+                "research_domains": "Internal Secret Topic",
+                "research_domains_visibility": VisibilityLevel.INTERNAL,
+            },
+        )
+
+        team1 = Team.objects.create(
+            name="Intelligence Artificielle",
+            slug="ia",
+            acronym="IA",
+            description="Initial desc",
+            research_axes=["NLP"],
+            leader=leader1,
+        )
+        team2 = Team.objects.create(
+            name="Sécurité",
+            slug="securite",
+            acronym="SEC",
+            description="Sec desc",
+            research_axes=["Crypto"],
+            leader=leader2,
+        )
+
+        TeamMembership.objects.create(team=team1, user=leader1, role_in_team="Responsable", is_active=True)
+        TeamMembership.objects.create(team=team1, user=member, role_in_team="Chercheur", is_active=True)
+        TeamMembership.objects.create(team=team1, user=leader2, role_in_team="Ancien", is_active=False)
+        TeamMembership.objects.create(team=team1, user=pending, role_in_team="En attente", is_active=True)
+        TeamMembership.objects.create(team=team1, user=rejected, role_in_team="Rejeté", is_active=True)
+
+        return {
+            "leader1": leader1,
+            "leader2": leader2,
+            "member": member,
+            "pending": pending,
+            "rejected": rejected,
+            "director": director,
+            "team1": team1,
+            "team2": team2,
+        }
+
+    def test_leader_can_edit_own_team_description_and_axes(self, api_client, setup_data):
+        api_client.force_login(setup_data["leader1"])
+        url = reverse("team-detail", args=[setup_data["team1"].id])
+        res = api_client.patch(
+            url,
+            {
+                "description": "Updated by leader",
+                "research_axes": ["  Vision  ", "", "LLMs"],
+            },
+            format="json",
+        )
+        assert res.status_code == 200
+        assert res.data["description"] == "Updated by leader"
+        assert res.data["research_axes"] == ["Vision", "LLMs"]
+
+    def test_leader_cannot_rename_change_acronym_change_leader_create_or_delete(self, api_client, setup_data):
+        api_client.force_login(setup_data["leader1"])
+        team1 = setup_data["team1"]
+        url = reverse("team-detail", args=[team1.id])
+
+        assert api_client.patch(url, {"name": "Renamed"}, format="json").status_code == 403
+        assert api_client.patch(url, {"slug": "ia-new"}, format="json").status_code == 403
+        assert api_client.patch(url, {"acronym": "NEW"}, format="json").status_code == 403
+        assert api_client.patch(url, {"leader": setup_data["member"].id}, format="json").status_code == 403
+        assert api_client.post(
+            reverse("team-list"),
+            {"name": "Rogue", "slug": "rogue", "acronym": "ROG"},
+            format="json",
+        ).status_code == 403
+        assert api_client.delete(url).status_code == 403
+
+    def test_unauthorized_users_cannot_edit_create_or_delete(self, api_client, setup_data):
+        team1_url = reverse("team-detail", args=[setup_data["team1"].id])
+        list_url = reverse("team-list")
+
+        # Visitor
+        api_client.logout()
+        assert api_client.patch(team1_url, {"description": "Hack"}, format="json").status_code in (401, 403)
+        assert api_client.post(list_url, {"name": "X", "slug": "x", "acronym": "X"}, format="json").status_code in (401, 403)
+        assert api_client.delete(team1_url).status_code in (401, 403)
+
+        # Pending, rejected, ordinary member, and leader of another team all get 403
+        for role in ("pending", "rejected", "member", "leader2"):
+            api_client.force_login(setup_data[role])
+            assert api_client.patch(team1_url, {"description": f"Hack {role}"}, format="json").status_code == 403
+            assert api_client.post(list_url, {"name": f"T-{role}", "slug": f"t-{role}", "acronym": role[:3].upper()}, format="json").status_code == 403
+            assert api_client.delete(team1_url).status_code == 403
+
+    def test_director_can_create_rename_with_slug_redirect_and_delete(self, api_client, setup_data):
+        api_client.force_login(setup_data["director"])
+        list_url = reverse("team-list")
+
+        # Create
+        res_create = api_client.post(
+            list_url,
+            {"name": "Data Science", "slug": "data-science", "acronym": "DS", "leader": setup_data["member"].id},
+            format="json",
+        )
+        assert res_create.status_code == 201
+        tid = res_create.data["id"]
+
+        # Rename slug -> creates TeamSlugRedirect
+        detail_url = reverse("team-detail", args=[tid])
+        res_rename = api_client.patch(
+            detail_url,
+            {"name": "Science des Données", "slug": "science-donnees"},
+            format="json",
+        )
+        assert res_rename.status_code == 200
+        assert TeamSlugRedirect.objects.filter(old_slug="data-science", team_id=tid).exists()
+
+        res_redirect = api_client.get(reverse("team-slug-redirect", args=["data-science"]))
+        assert res_redirect.status_code == 200
+        assert res_redirect.data["id"] == tid
+        assert res_redirect.data["slug"] == "science-donnees"
+        assert res_redirect.data["redirected"] is True
+
+        # Delete
+        res_del = api_client.delete(detail_url)
+        assert res_del.status_code == 204
+
+    def test_duplicate_empty_acronym_returns_400_not_500(self, api_client, setup_data):
+        api_client.force_login(setup_data["director"])
+        list_url = reverse("team-list")
+        res1 = api_client.post(
+            list_url,
+            {"name": "Empty One", "slug": "empty-one", "acronym": ""},
+            format="json",
+        )
+        assert res1.status_code == 201
+
+        res2 = api_client.post(
+            list_url,
+            {"name": "Empty Two", "slug": "empty-two", "acronym": ""},
+            format="json",
+        )
+        assert res2.status_code == 400
+        assert "acronym" in res2.data
+
+    def test_delete_team_with_offer_returns_400(self, api_client, setup_data):
+        from datetime import date, timedelta
+        from apps.offers.models import Offer, OfferType
+
+        Offer.objects.create(
+            title="Stage IA",
+            offer_type=OfferType.STAGE,
+            description="Desc",
+            team=setup_data["team1"],
+            deadline=date.today() + timedelta(days=30),
+            contact_email="contact@estin.dz",
+        )
+        api_client.force_login(setup_data["director"])
+        res = api_client.delete(reverse("team-detail", args=[setup_data["team1"].id]))
+        assert res.status_code == 400
+        assert Team.objects.filter(pk=setup_data["team1"].id).exists()
+
+    def test_team_members_only_active_approved_no_email_and_visibility(self, api_client, setup_data):
+        url = reverse("team-detail", args=[setup_data["team1"].id])
+
+        # Visitor sees only active approved members, no email, no internal research_domains
+        api_client.logout()
+        res_vis = api_client.get(url)
+        assert res_vis.status_code == 200
+        ids = {m["id"] for m in res_vis.data["members"]}
+        assert ids == {setup_data["leader1"].id, setup_data["member"].id}
+        for m in res_vis.data["members"]:
+            assert "email" not in m
+            assert "contact_email" not in m
+        leader_entry = next(m for m in res_vis.data["members"] if m["id"] == setup_data["leader1"].id)
+        member_entry = next(m for m in res_vis.data["members"] if m["id"] == setup_data["member"].id)
+        assert leader_entry["research_domains"] == "Machine Learning"
+        assert "research_domains" not in member_entry
+
+        # Approved member DOES see internal research_domains
+        api_client.force_login(setup_data["leader2"])
+        res_mem = api_client.get(url)
+        member_entry_auth = next(m for m in res_mem.data["members"] if m["id"] == setup_data["member"].id)
+        assert member_entry_auth["research_domains"] == "Internal Secret Topic"
