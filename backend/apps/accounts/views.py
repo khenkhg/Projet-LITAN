@@ -1,5 +1,6 @@
 from django.contrib.auth import logout
 from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.decorators import action
 from rest_framework.views import APIView
@@ -114,11 +115,22 @@ class MemberProfileViewSet(ModelViewSet):
     owner_field = "user"
 
     def get_permissions(self):
-        if self.action in ("list", "retrieve", "cv"):
+        if self.action in ("list", "retrieve", "cv", "by_slug"):
             return [AllowAny()]
         if self.action in ("update", "partial_update"):
             return [IsApprovedMember(), IsOwnerOrDirectorOrAdmin()]
         return [IsDirectorOrAdmin()]
+
+    @action(detail=False, methods=["get"], url_path=r"by-slug/(?P<slug>[-a-zA-Z0-9_]+)")
+    def by_slug(self, request, slug=None):
+        """
+        Public lookup of an APPROVED member profile by slug.
+        Pending, rejected, and unknown slugs return 404.
+        Law 18-07 per-field visibility is enforced by MemberProfileSerializer.
+        """
+        profile = get_object_or_404(self.get_queryset(), slug=slug)
+        serializer = self.get_serializer(profile)
+        return Response(serializer.data)
 
     @action(detail=True, methods=["get"], url_path="cv")
     def cv(self, request, pk=None):

@@ -89,6 +89,11 @@
     "links": "Liens",
     "works": "Travaux",
     "publications": "Publications",
+    "viewProfile": "Voir le profil",
+    "backToList": "Retour à l'annuaire",
+    "notFound": "Membre introuvable.",
+    "noPublications": "Aucune publication rattachée à ce membre pour le moment.",
+    "noWorks": "Aucun travail visible pour ce membre pour le moment.",
     "downloadCV": "Télécharger le CV (PDF)",
     "editProfile": "Modifier mon profil",
     "visibility": {

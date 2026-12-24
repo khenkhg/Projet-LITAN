@@ -89,6 +89,11 @@
     "links": "Links",
     "works": "Works",
     "publications": "Publications",
+    "viewProfile": "View profile",
+    "backToList": "Back to directory",
+    "notFound": "Member not found.",
+    "noPublications": "No publications linked to this member yet.",
+    "noWorks": "No visible works for this member yet.",
     "downloadCV": "Download CV (PDF)",
     "editProfile": "Edit my profile",
     "visibility": {

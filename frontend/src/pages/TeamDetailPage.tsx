@@ -377,7 +377,16 @@ export default function TeamDetailPage() {
                 )}
                 <div className="min-w-0 space-y-0.5">
                   <h3 className="text-base font-semibold text-gray-900 break-words">
-                    {member.full_name}
+                    {member.slug ? (
+                      <Link
+                        to={`/membres/${member.slug}`}
+                        className="hover:text-primary-600 hover:underline"
+                      >
+                        {member.full_name}
+                      </Link>
+                    ) : (
+                      member.full_name
+                    )}
                   </h3>
                   {member.role_in_team && (
                     <p className="text-sm text-gray-600">{member.role_in_team}</p>

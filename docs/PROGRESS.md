@@ -1,7 +1,7 @@
 # LITAN Website — Relay Progress Log (`docs/PROGRESS.md`)
 
 **Branch:** `Sarah` (Turn 6 of 6)
-**Current status:** Batch 1–5 & 6.1–6.3 (Member works on `/mon-profil`, Team page editor & `/equipes/:slug`, News publishing) COMPLETE. All planned Phase 1 ("essentiel") code items are now complete pending final team confirmations & manual browser QA.
+**Current status:** Batch 1–5 & 6.1–6.4 (Member works on `/mon-profil`, Team page editor & `/equipes/:slug`, News publishing, Individual member page `/membres/:slug`) COMPLETE. All planned Phase 1 ("essentiel") code items are complete pending final team confirmations & manual browser QA.
 
 ---
 
@@ -129,6 +129,15 @@
 - `frontend/src/pages/NewsPage.tsx`: Added **Publier une actualité** / Edit / Delete UI (with confirmation dialog and `role="alert"` save/upload errors), team scope selector (restricted to led teams for leaders; includes lab-wide for director/admin), featured image upload, and draft badge.
 - `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `news.*` translation keys.
 
+### Batch 6.4 — Individual Member Page (`/membres/:slug`) & Directory Pagination
+- `backend/apps/accounts/views.py`: Added public `GET /api/auth/profiles/by-slug/<slug>/` action on `MemberProfileViewSet` using the `APPROVED`-only queryset (pending, rejected, and unknown slugs return `404`) and `MemberProfileSerializer` (Law 18-07 per-field visibility enforced; hidden fields and `*_visibility` flags omitted).
+- `backend/apps/accounts/tests/test_member_detail_api.py` *(new)*: 5 tests covering `by-slug` visibility levels across visitor/pending/rejected/member/owner/director, `404` for pending/rejected/unknown slugs, `/api/auth/profiles/` pagination with 23 approved members (hiding pending/rejected), `/api/publications/?author=<user_id>` pagination with 22 papers excluding other members' papers, and `/api/works/?member=<id>` visibility filtering.
+- `frontend/src/hooks/useMembers.ts`: Updated `useMembers()` to fetch all pages of `/api/auth/profiles/` (no longer capped at 20) and added `useMemberBySlug(slug)`.
+- `frontend/src/hooks/usePublications.ts` & `useWorks.ts`: Added `useMemberPublications(memberId)` (all pages of `?author=<id>`) and `useMemberWorks(memberId)` (all pages of `?member=<id>`).
+- `frontend/src/pages/MemberDetailPage.tsx` *(new)* & `frontend/src/App.tsx`: Added `/membres/:slug` displaying photo/avatar, status, team links (`/equipes/:slug`), bio, research domains, visible contact fields, http/https-only external links (`target="_blank" rel="noopener noreferrer"`, strict ORCID ID normalization), all member publications, all visible works, and CV PDF download.
+- `frontend/src/pages/MembersPage.tsx` & `TeamDetailPage.tsx`: Linked directory and team member cards to `/membres/:slug`.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `members.*` keys.
+
 ---
 
 ## 2. Extra Fixes (beyond original work list)
@@ -154,8 +163,8 @@
 ---
 
 ## 3. Tests & Build
-- **Backend tests:** Full suite at end of Batch 6.3: **78 passed, 0 failed** (8 warnings). Includes 6 new tests in `news/tests/test_news_api.py`.
-- **Frontend build:** `docker compose up -d --build frontend` **passed** at end of Batch 6.3 (including `tsc && vite build`).
+- **Backend tests:** Full suite at end of Batch 6.4: **83 passed, 0 failed** (8 warnings). Includes 5 new tests in `accounts/tests/test_member_detail_api.py`.
+- **Frontend build:** `docker compose up -d --build frontend` **passed** at end of Batch 6.4 (including `tsc && vite build`).
 - **Public API smoke check**: 9/9 public endpoints returned HTTP 200 JSON (verified at end of Batch 3); `/api/equipment/`, `/api/equipment/1/`, and `/media/equipment/photos/photo-test_MUYu1hs.png` verified HTTP 200 after Nginx media mount fix.
 
 ---

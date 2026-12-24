@@ -44,13 +44,13 @@ interface PaginatedWorksResponse {
 
 const MAX_PAGES = 50
 
-async function fetchAllMyWorks(): Promise<MemberWork[]> {
+async function fetchAllWorks(params: Record<string, string>): Promise<MemberWork[]> {
   const all: MemberWork[] = []
   let page = 1
 
   while (page <= MAX_PAGES) {
     const response = await api.get<PaginatedWorksResponse>('/works/', {
-      params: { mine: '1', page },
+      params: { ...params, page },
     })
     all.push(...response.data.results)
     if (!response.data.next) {
@@ -62,12 +62,24 @@ async function fetchAllMyWorks(): Promise<MemberWork[]> {
   return all
 }
 
+export function useMemberWorks(memberId?: number) {
+  const { data: works = [], isLoading, error } = useQuery<MemberWork[]>({
+    queryKey: ['member-works', memberId],
+    queryFn: () => fetchAllWorks({ member: String(memberId) }),
+    enabled: Boolean(memberId),
+    staleTime: 1000 * 60 * 2,
+    retry: 1,
+  })
+
+  return { works, isLoading, error }
+}
+
 export function useMyWorks(enabled: boolean) {
   const queryClient = useQueryClient()
 
   const { data: works = [], isLoading, error } = useQuery<MemberWork[]>({
     queryKey: ['my-works'],
-    queryFn: fetchAllMyWorks,
+    queryFn: () => fetchAllWorks({ mine: '1' }),
     enabled,
     staleTime: 1000 * 60 * 2,
     retry: 1,
