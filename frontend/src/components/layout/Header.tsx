@@ -54,7 +54,7 @@ export default function Header() {
                 e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
               }
             }}
-            className="hidden lg:flex items-center gap-1 flex-1 min-w-0 overflow-x-auto nav-scrollbar pt-1 pb-2 px-1 scroll-px-2"
+            className="hidden lg:flex items-center gap-1 flex-1 min-w-0 h-16 overflow-x-auto nav-scrollbar pt-1 px-1 scroll-px-2"
           >
             {NAV_ITEMS.map(({ key, path }) => (
               <NavLink key={path} to={path} className={navLinkClass} end={path === '/'}>
