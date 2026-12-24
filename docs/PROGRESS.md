@@ -1,7 +1,7 @@
 # LITAN Website — Relay Progress Log (`docs/PROGRESS.md`)
 
 **Branch:** `Sarah` (Turn 6 of 6)
-**Current status:** Batch 1–5, 6.1 (Member works UI on `/mon-profil`) & 6.2 (Team page editor, detail page `/equipes/:slug`, `?team=` filter) COMPLETE. Remaining Phase 1 ("essentiel") UI: news publishing.
+**Current status:** Batch 1–5 & 6.1–6.3 (Member works on `/mon-profil`, Team page editor & `/equipes/:slug`, News publishing) COMPLETE. All planned Phase 1 ("essentiel") code items are now complete pending final team confirmations & manual browser QA.
 
 ---
 
@@ -120,6 +120,15 @@
 - `frontend/src/pages/PublicationsPage.tsx`: Read and sync `?team=` URL query parameter via `useSearchParams()`.
 - `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `teams.*` translation keys.
 
+### Batch 6.3 — News Publishing for Team Leaders & Director
+- `backend/apps/news/views.py`: Converted `NewsViewSet` to `ModelViewSet` with `AllowAny` reads and `CanManageNews` writes (director/admin manages all news including lab-wide; approved team leader manages only news for teams they lead). Blocks author tampering and team reassignment (`403`) for non-directors. Filters drafts out for visitors/pending/rejected/ordinary members/other team leaders, and supports `?published=1` so the home page never shows drafts.
+- `backend/apps/news/serializers.py`: Made `author` read-only; added safe `author_name` (hidden for unapproved users, never exposes `email`), `team_name`, and `team_slug`; auto-generates unique slugs (<= 200 chars) on creation; preserves existing slug when editing a title; sets `published_at` automatically on create and when publishing a draft; keeps `validate_image_upload` validation.
+- `backend/apps/news/tests/test_news_api.py` *(new)*: 6 tests covering leader CRUD + auto slug + slug preserved on title edit + auto `published_at`, `403` on lab-wide/other-team/team-move/author-tamper, `403` for visitor/pending/rejected/ordinary member/other leader, director CRUD on lab-wide news, draft privacy + `?published=1`, and image upload validation + unapproved author hiding.
+- `frontend/src/hooks/useNews.ts`: Added `publishedOnly` option (`?published=1`) and `createNews`/`updateNews`/`deleteNews` mutations supporting `FormData` image uploads.
+- `frontend/src/pages/HomePage.tsx`: Uses `useNews({ publishedOnly: true })` so drafts never appear on the home page.
+- `frontend/src/pages/NewsPage.tsx`: Added **Publier une actualité** / Edit / Delete UI (with confirmation dialog and `role="alert"` save/upload errors), team scope selector (restricted to led teams for leaders; includes lab-wide for director/admin), featured image upload, and draft badge.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `news.*` translation keys.
+
 ---
 
 ## 2. Extra Fixes (beyond original work list)
@@ -145,8 +154,8 @@
 ---
 
 ## 3. Tests & Build
-- **Backend tests:** Full suite at end of Batch 6.2: **72 passed, 0 failed** (8 warnings). Includes 7 new tests in `teams/tests/test_teams_api.py`.
-- **Frontend build:** `docker compose up -d --build frontend` **passed** at end of Batch 6.2 (including `tsc && vite build`).
+- **Backend tests:** Full suite at end of Batch 6.3: **78 passed, 0 failed** (8 warnings). Includes 6 new tests in `news/tests/test_news_api.py`.
+- **Frontend build:** `docker compose up -d --build frontend` **passed** at end of Batch 6.3 (including `tsc && vite build`).
 - **Public API smoke check**: 9/9 public endpoints returned HTTP 200 JSON (verified at end of Batch 3); `/api/equipment/`, `/api/equipment/1/`, and `/media/equipment/photos/photo-test_MUYu1hs.png` verified HTTP 200 after Nginx media mount fix.
 
 ---
@@ -155,7 +164,7 @@
 - **Phase 1 remaining confirmations / items not built here:**
   - Confirm official full expansion of **LITAN** with the team (not spelled out in `docs/cahier_des_charges.pdf`; previously `README.md` said `Nâama` while `frontend/src/locales/fr/translation.json` line 32 says `"Laboratoire d'Informatique et Technologies Avancées du Numérique"` — kept only `LITAN` in `README.md`).
   - Manual visual check of `/direction/comptes`, mobile drawer, and keyboard navigation in a live browser (not performed here).
-  - Phase 1 member-facing CRUD UI not yet built as a dedicated page (still manageable via Django Admin / API): news publishing UI for team leaders/directors.
+  - All Phase 1 ("essentiel") member-facing CRUD UIs are now implemented (member works on `/mon-profil`, team page editor & `/equipes/:slug`, news publishing on `/actualites`).
   - Known issue (not changed): `settings.py` has `SOCIALACCOUNT_LOGIN_ON_GET = True`.
   - Phase 2/3 items (out of scope for Phase 1): events calendar, research project pages, global search, multiple CV templates & English CV, ORCID import, external associate account workflow, online offer applications, dashboard/stats, annual PDF report, deployment guide/user guides/"note de choix".
 

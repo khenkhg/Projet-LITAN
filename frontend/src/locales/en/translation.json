@@ -44,7 +44,27 @@
   "news": {
     "title": "Laboratory News",
     "publishedOn": "Published on",
-    "noNews": "No news published yet."
+    "noNews": "No news published yet.",
+    "addNews": "Publish news",
+    "editNews": "Edit news",
+    "titleField": "Title",
+    "slugPreservedHint": "The existing URL slug is preserved even if you change the title.",
+    "teamField": "Team",
+    "labWide": "Laboratory (general)",
+    "summaryField": "Summary",
+    "contentField": "Content",
+    "imageField": "Featured image (optional)",
+    "imageHint": "Accepted formats: JPEG, PNG, or WebP (max 5 MB).",
+    "publishNow": "Publish immediately (uncheck to save as draft)",
+    "draftBadge": "Draft",
+    "requiredFieldsError": "Title and content are required.",
+    "teamRequiredError": "Please select your team.",
+    "createSuccess": "News saved successfully.",
+    "updateSuccess": "News updated successfully.",
+    "deleteSuccess": "News deleted.",
+    "saveError": "Unable to save news. Check the fields and uploaded image.",
+    "deleteError": "Unable to delete news.",
+    "confirmDelete": "Delete news \"{{title}}\"?"
   },
   "auth": {
     "loginWithGoogle": "Sign in with Google (@estin.dz)",

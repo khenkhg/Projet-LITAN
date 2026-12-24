@@ -44,7 +44,27 @@
   "news": {
     "title": "Actualités du laboratoire",
     "publishedOn": "Publié le",
-    "noNews": "Aucune actualité publiée pour le moment."
+    "noNews": "Aucune actualité publiée pour le moment.",
+    "addNews": "Publier une actualité",
+    "editNews": "Modifier l'actualité",
+    "titleField": "Titre",
+    "slugPreservedHint": "L'URL existante (slug) est conservée même si vous modifiez le titre.",
+    "teamField": "Équipe",
+    "labWide": "Laboratoire (générale)",
+    "summaryField": "Résumé",
+    "contentField": "Contenu",
+    "imageField": "Image à la une (optionnel)",
+    "imageHint": "Formats acceptés : JPEG, PNG ou WebP (max 5 Mo).",
+    "publishNow": "Publier immédiatement (décocher pour enregistrer en brouillon)",
+    "draftBadge": "Brouillon",
+    "requiredFieldsError": "Le titre et le contenu sont obligatoires.",
+    "teamRequiredError": "Veuillez sélectionner votre équipe.",
+    "createSuccess": "Actualité enregistrée avec succès.",
+    "updateSuccess": "Actualité mise à jour avec succès.",
+    "deleteSuccess": "Actualité supprimée.",
+    "saveError": "Impossible d'enregistrer l'actualité. Vérifiez les champs et l'image.",
+    "deleteError": "Impossible de supprimer l'actualité.",
+    "confirmDelete": "Supprimer l'actualité « {{title}} » ?"
   },
   "auth": {
     "loginWithGoogle": "Se connecter avec Google (@estin.dz)",
