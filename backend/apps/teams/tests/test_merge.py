@@ -1,6 +1,7 @@
 import pytest
 
 from apps.accounts.models import User
+from apps.teams.admin import TeamAdmin
 from apps.teams.models import Team, TeamMembership, TeamSlugRedirect
 
 pytestmark = pytest.mark.django_db
@@ -38,3 +39,9 @@ def test_admin_merge_asks_for_confirmation(client):
 
     client.post(url, {**data, "target": b.pk})
     assert list(Team.objects.all()) == [b]
+
+
+def test_admin_team_can_be_created_without_research_axes():
+    form = TeamAdmin.form(data={"name": "New", "slug": "new", "acronym": "NEW"})
+    assert form.is_valid(), form.errors
+    assert form.save().research_axes == []

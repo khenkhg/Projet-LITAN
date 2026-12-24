@@ -1,10 +1,27 @@
+from django import forms
 from django.contrib import admin, messages
 from django.template.response import TemplateResponse
 from .models import Team, TeamMembership, TeamSlugRedirect
 
+class TeamAdminForm(forms.ModelForm):
+    research_axes = forms.JSONField(
+        required=False,
+        label="Axes de recherche",
+        help_text='Facultatif. Exemple : ["IoT", "IA"]',
+    )
+
+    class Meta:
+        model = Team
+        fields = "__all__"
+
+    def clean_research_axes(self):
+        return self.cleaned_data.get("research_axes") or []
+
+
 @admin.register(Team)
 class TeamAdmin(admin.ModelAdmin):
     list_display = ("name", "acronym", "leader")
+    form = TeamAdminForm
     prepopulated_fields = {"slug": ("name",)}
     actions = ["merge_teams"]
 
