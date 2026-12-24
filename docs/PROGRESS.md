@@ -1,7 +1,7 @@
 # LITAN Website — Relay Progress Log (`docs/PROGRESS.md`)
 
-**Branch:** `Dina` (Turn 5 of 6)
-**Current status:** Batch 1, 2, 3, 4.1–4.6 & 5 (director approval UI, a11y/mobile pass, demo seed command, README/docs) COMPLETE. Phase 1 ("essentiel") code complete pending final team confirmations & Phase 2/3 items.
+**Branch:** `Sarah` (Turn 6 of 6)
+**Current status:** Batch 1–5 & 6.1 (Member works UI on `/mon-profil`) COMPLETE. Remaining Phase 1 ("essentiel") UIs: team page editor, news publishing.
 
 ---
 
@@ -102,6 +102,14 @@
 - `backend/apps/accounts/tests/test_seed_demo_data.py` *(new)*: 2 tests checking `DEBUG=False` refusal and idempotent execution creating all expected records and 3 accounts.
 - `README.md`: Removed unverified `Nâama` reference (kept only `LITAN` per `cahier_des_charges.pdf`), switched to `docker compose` v2, documented `seed_demo_data`, `pytest`, frontend build, and routes.
 
+### Batch 6.1 — Member Works (`MemberWork`) on `/mon-profil`
+- `backend/apps/works/views.py`: Prevented non-director/admin owners from reassigning `member` on PATCH/PUT via `perform_update`; added `?member=<id>` and `?mine=1` query filters applied after Law 18-07 visibility and `APPROVED`-member filtering (no model/migration changes).
+- `backend/apps/works/serializers.py`: Added `validate()` rejecting `end_date < start_date` on create and partial update (comparing against stored dates).
+- `backend/apps/works/tests/test_works_api.py`: Added 4 tests covering ownership reassignment block (PATCH/PUT/POST + director override), date order validation (create + partial PATCH), `?mine=1`/`?member=` filtering with pagination (22 works across 2 pages) and privacy, and permissions for visitor/pending/other member.
+- `frontend/src/hooks/useWorks.ts` *(new)*: Typed `useMyWorks` hook fetching all pages of `/api/works/?mine=1` with create/update/delete mutations.
+- `frontend/src/components/profile/MemberWorksSection.tsx` *(new)* & `frontend/src/pages/ProfileEditPage.tsx`: Added "Mes travaux" section on `/mon-profil` with category, title, status, visibility, include-in-CV, and optional fields (description, role, institution/partner, start/end dates, order), date validation, and delete confirmation.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `works.*` translation keys.
+
 ---
 
 ## 2. Extra Fixes (beyond original work list)
@@ -127,8 +135,8 @@
 ---
 
 ## 3. Tests & Build
-- **Backend tests:** Full suite at end of Batch 5: **61 passed, 0 failed** (8 warnings, 5.17s). Includes 2 new tests in `accounts/tests/test_seed_demo_data.py`.
-- **Frontend build:** `docker compose build frontend` **passed** at end of Batch 5 (including `tsc && vite build`, 9.8s).
+- **Backend tests:** Full suite at end of Batch 6.1: **65 passed, 0 failed** (8 warnings). Includes 4 new tests in `works/tests/test_works_api.py`.
+- **Frontend build:** `docker compose up -d --build frontend` **passed** at end of Batch 6.1 (including `tsc && vite build`).
 - **Public API smoke check**: 9/9 public endpoints returned HTTP 200 JSON (verified at end of Batch 3); `/api/equipment/`, `/api/equipment/1/`, and `/media/equipment/photos/photo-test_MUYu1hs.png` verified HTTP 200 after Nginx media mount fix.
 
 ---
@@ -137,7 +145,7 @@
 - **Phase 1 remaining confirmations / items not built here:**
   - Confirm official full expansion of **LITAN** with the team (not spelled out in `docs/cahier_des_charges.pdf`; previously `README.md` said `Nâama` while `frontend/src/locales/fr/translation.json` line 32 says `"Laboratoire d'Informatique et Technologies Avancées du Numérique"` — kept only `LITAN` in `README.md`).
   - Manual visual check of `/direction/comptes`, mobile drawer, and keyboard navigation in a live browser (not performed here).
-  - Phase 1 member-facing CRUD UIs not yet built as dedicated pages (still manageable via Django Admin / API): team page editor for team leaders, member works (`MemberWork`) UI on `/mon-profil`, news publishing UI for team leaders/directors.
+  - Phase 1 member-facing CRUD UIs not yet built as dedicated pages (still manageable via Django Admin / API): team page editor for team leaders, news publishing UI for team leaders/directors.
   - Known issue (not changed): `settings.py` has `SOCIALACCOUNT_LOGIN_ON_GET = True`.
   - Phase 2/3 items (out of scope for Phase 1): events calendar, research project pages, global search, multiple CV templates & English CV, ORCID import, external associate account workflow, online offer applications, dashboard/stats, annual PDF report, deployment guide/user guides/"note de choix".
 

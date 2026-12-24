@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import axios from 'axios'
 import { useAuth } from '@/hooks/useAuth'
 import { useMyProfile, VisibilityLevel } from '@/hooks/useMembers'
+import MemberWorksSection from '@/components/profile/MemberWorksSection'
 
 interface ProfileFormState {
   bio: string
@@ -450,6 +451,8 @@ export default function ProfileEditPage() {
           </button>
         </div>
       </form>
+
+      <MemberWorksSection enabled={isApproved} />
     </div>
   )
 }

@@ -222,6 +222,42 @@
     "rejectSuccess": "Account for {{name}} has been rejected.",
     "actionError": "Unable to process this request. Please try again."
   },
+  "works": {
+    "sectionTitle": "My Works",
+    "sectionHint": "Manage your ongoing or completed research projects, internships, and supervisions. Publications are managed on the Publications page.",
+    "addWork": "Add work",
+    "editWork": "Edit work",
+    "empty": "You have not added any work yet.",
+    "categoryLabel": "Category",
+    "category": {
+      "project": "Research project",
+      "internship": "Supervised internship",
+      "supervision": "Supervision (thesis, FYP)"
+    },
+    "statusLabel": "Status",
+    "status": {
+      "ongoing": "Ongoing",
+      "completed": "Completed"
+    },
+    "titleField": "Title",
+    "descriptionField": "Description",
+    "roleField": "Role / Responsibility",
+    "institutionField": "Institution / Partner",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "endDateHint": "Leave empty if ongoing.",
+    "orderField": "Display order",
+    "includeInCV": "Include in PDF CV",
+    "inCVBadge": "CV",
+    "titleRequired": "Please enter a title.",
+    "dateOrderError": "End date cannot be earlier than start date.",
+    "createSuccess": "Work added successfully.",
+    "updateSuccess": "Work updated successfully.",
+    "deleteSuccess": "Work deleted.",
+    "saveError": "Unable to save work.",
+    "deleteError": "Unable to delete work.",
+    "confirmDelete": "Delete work \"{{title}}\"?"
+  },
   "common": {
     "loading": "Loading…",
     "error": "An error occurred.",

@@ -222,6 +222,42 @@
     "rejectSuccess": "Le compte de {{name}} a été rejeté.",
     "actionError": "Impossible de traiter cette demande. Veuillez réessayer."
   },
+  "works": {
+    "sectionTitle": "Mes travaux",
+    "sectionHint": "Gérez vos projets de recherche, stages et encadrements (en cours ou terminés). Vos publications se gèrent dans la page Publications.",
+    "addWork": "Ajouter un travail",
+    "editWork": "Modifier le travail",
+    "empty": "Vous n'avez pas encore ajouté de travail.",
+    "categoryLabel": "Catégorie",
+    "category": {
+      "project": "Projet de recherche",
+      "internship": "Stage encadré",
+      "supervision": "Encadrement (thèse, PFE)"
+    },
+    "statusLabel": "Statut",
+    "status": {
+      "ongoing": "En cours",
+      "completed": "Terminé"
+    },
+    "titleField": "Titre",
+    "descriptionField": "Description",
+    "roleField": "Rôle / Responsabilité",
+    "institutionField": "Institution / Partenaire",
+    "startDate": "Date de début",
+    "endDate": "Date de fin",
+    "endDateHint": "Laisser vide si en cours.",
+    "orderField": "Ordre d'affichage",
+    "includeInCV": "Inclure dans le CV PDF",
+    "inCVBadge": "CV",
+    "titleRequired": "Veuillez saisir un titre.",
+    "dateOrderError": "La date de fin ne peut pas être antérieure à la date de début.",
+    "createSuccess": "Travail ajouté avec succès.",
+    "updateSuccess": "Travail mis à jour avec succès.",
+    "deleteSuccess": "Travail supprimé.",
+    "saveError": "Impossible d'enregistrer le travail.",
+    "deleteError": "Impossible de supprimer le travail.",
+    "confirmDelete": "Supprimer le travail « {{title}} » ?"
+  },
   "common": {
     "loading": "Chargement…",
     "error": "Une erreur s'est produite.",
