@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import api from '@/services/api'
 
 export interface LabSettings {
@@ -11,6 +11,8 @@ export interface LabSettings {
 }
 
 export function useLabSettings() {
+  const queryClient = useQueryClient()
+
   const { data: settings, isLoading, error } = useQuery<LabSettings>({
     queryKey: ['lab-settings'],
     queryFn: async () => {
@@ -21,5 +23,22 @@ export function useLabSettings() {
     retry: 1,
   })
 
-  return { settings, isLoading, error }
+  const updateMutation = useMutation({
+    mutationFn: async (payload: Partial<LabSettings>) => {
+      const response = await api.patch<LabSettings>('/lab-settings/', payload)
+      return response.data
+    },
+    onSuccess: (updated) => {
+      queryClient.setQueryData(['lab-settings'], updated)
+      queryClient.invalidateQueries({ queryKey: ['lab-settings'] })
+    },
+  })
+
+  return {
+    settings,
+    isLoading,
+    error,
+    updateLabSettings: updateMutation.mutateAsync,
+    isUpdating: updateMutation.isPending,
+  }
 }

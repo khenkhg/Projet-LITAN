@@ -158,6 +158,10 @@ REST_FRAMEWORK = {
 # ---------------------------------------------------------------------------
 ACCOUNT_ADAPTER = "apps.accounts.adapters.LitanAccountAdapter"
 SOCIALACCOUNT_ADAPTER = "apps.accounts.adapters.LitanSocialAccountAdapter"
+# Password login / reset / change via /accounts/ are disabled by default
+# (independent of DEBUG). Set DJANGO_ENABLE_PASSWORD_LOGIN=True only for
+# local demo testing; Django admin (/admin/) stays available via ModelBackend.
+ENABLE_PASSWORD_LOGIN = os.environ.get("DJANGO_ENABLE_PASSWORD_LOGIN", "False") == "True"
 ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_USERNAME_REQUIRED = False
 ACCOUNT_AUTHENTICATION_METHOD = "email"

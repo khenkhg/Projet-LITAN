@@ -55,12 +55,17 @@ class Team(models.Model):
         - Deletes this team.
         """
         from django.db import transaction
+        if target_team.pk == self.pk:
+            raise ValueError("A team cannot be merged into itself.")
         with transaction.atomic():
             # 1. Slug redirect
             TeamSlugRedirect.objects.update_or_create(
                 old_slug=self.slug,
                 defaults={"team": target_team}
             )
+
+            # Earlier slugs of this team must survive its deletion (cascade).
+            self.slug_redirects.all().update(team=target_team)
 
             # 2. News and offers
             self.news.all().update(team=target_team)
@@ -80,6 +85,10 @@ class Team(models.Model):
                     membership.team = target_team
                     membership.save(update_fields=["team"])
                 else:
+                    if membership.is_active:
+                        target_team.memberships.filter(
+                            user_id=membership.user_id, is_active=False
+                        ).update(is_active=True)
                     membership.delete()
 
             # 5. Leader

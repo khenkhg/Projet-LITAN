@@ -101,3 +101,204 @@ class TestEquipmentAPI:
             )
             assert not admin_form.is_valid()
             assert "image" in admin_form.errors
+
+    def _make_users(self):
+        from apps.accounts.models import AccountStatus, MemberType, User
+        from apps.teams.models import Team
+
+        leader = User.objects.create_user(
+            username="eq_leader",
+            email="eq_leader@estin.dz",
+            status=AccountStatus.APPROVED,
+            member_type=MemberType.PERMANENT,
+        )
+        Team.objects.create(name="Équipe Équipements", slug="eq-team", acronym="EQ", leader=leader)
+        return {
+            "director": User.objects.create_user(
+                username="eq_dir",
+                email="eq_dir@estin.dz",
+                status=AccountStatus.APPROVED,
+                is_director=True,
+            ),
+            "site_admin": User.objects.create_user(
+                username="eq_admin",
+                email="eq_admin@estin.dz",
+                status=AccountStatus.APPROVED,
+                is_site_admin=True,
+            ),
+            "pending_director": User.objects.create_user(
+                username="eq_pdir",
+                email="eq_pdir@estin.dz",
+                status=AccountStatus.PENDING,
+                is_director=True,
+            ),
+            "rejected_director": User.objects.create_user(
+                username="eq_rdir",
+                email="eq_rdir@estin.dz",
+                status=AccountStatus.REJECTED,
+                is_director=True,
+            ),
+            "member": User.objects.create_user(
+                username="eq_member",
+                email="eq_member@estin.dz",
+                status=AccountStatus.APPROVED,
+                member_type=MemberType.PERMANENT,
+            ),
+            "leader": leader,
+            "pending": User.objects.create_user(
+                username="eq_pending",
+                email="eq_pending@estin.dz",
+                status=AccountStatus.PENDING,
+            ),
+            "rejected": User.objects.create_user(
+                username="eq_rejected",
+                email="eq_rejected@estin.dz",
+                status=AccountStatus.REJECTED,
+            ),
+        }
+
+    def test_director_and_site_admin_crud_and_slug_preservation(self, tmp_path):
+        users = self._make_users()
+        for role in ("director", "site_admin"):
+            client = APIClient()
+            client.force_authenticate(user=users[role])
+
+            res_create = client.post(
+                "/api/equipment/",
+                {
+                    "name": f"Robot Mobile {role}",
+                    "category": "Robotique",
+                    "description": "Robot autonome",
+                    "specifications": {"Capteurs": "LiDAR", "Poids": "12 kg"},
+                    "location": "Salle R1",
+                    "booking_url": "https://booking.estin.dz/robot",
+                    "is_operational": True,
+                },
+                format="json",
+            )
+            assert res_create.status_code == 201
+            eq_id = res_create.data["id"]
+            original_slug = res_create.data["slug"]
+            assert original_slug
+
+            # Rename keeps existing slug
+            res_patch = client.patch(
+                f"/api/equipment/{eq_id}/",
+                {"name": f"Robot Mobile MAJ {role}", "is_operational": False},
+                format="json",
+            )
+            assert res_patch.status_code == 200
+            assert res_patch.data["slug"] == original_slug
+            assert res_patch.data["is_operational"] is False
+
+            # Invalid booking_url and invalid specifications rejected with 400
+            assert client.patch(
+                f"/api/equipment/{eq_id}/",
+                {"booking_url": "javascript:alert(1)"},
+                format="json",
+            ).status_code == 400
+            assert client.patch(
+                f"/api/equipment/{eq_id}/",
+                {"specifications": ["not", "a", "dict"]},
+                format="json",
+            ).status_code == 400
+
+            assert client.delete(f"/api/equipment/{eq_id}/").status_code == 204
+
+    def test_photo_upload_validation_and_delete_endpoints(self, tmp_path):
+        users = self._make_users()
+        with override_settings(MEDIA_ROOT=tmp_path, MAX_UPLOAD_IMAGE_MB=1):
+            eq = Equipment.objects.create(name="Serveur HPC", slug="serveur-hpc")
+            client = APIClient()
+            client.force_authenticate(user=users["director"])
+
+            # Valid PNG accepted
+            res_ok = client.post(
+                f"/api/equipment/{eq.id}/photos/",
+                {
+                    "image": SimpleUploadedFile("ok.png", _make_png_bytes(), content_type="image/png"),
+                    "caption": "Façade",
+                    "is_primary": True,
+                    "order": 1,
+                },
+                format="multipart",
+            )
+            assert res_ok.status_code == 201
+            photo_id = res_ok.data["id"]
+
+            # Bad extension rejected
+            res_ext = client.post(
+                f"/api/equipment/{eq.id}/photos/",
+                {"image": SimpleUploadedFile("evil.svg", b"<svg/>", content_type="image/svg+xml")},
+                format="multipart",
+            )
+            assert res_ext.status_code == 400
+            assert "image" in res_ext.data
+
+            # Fake image content rejected
+            res_fake = client.post(
+                f"/api/equipment/{eq.id}/photos/",
+                {"image": SimpleUploadedFile("fake.png", b"not-an-image", content_type="image/png")},
+                format="multipart",
+            )
+            assert res_fake.status_code == 400
+            assert "image" in res_fake.data
+
+            # Oversized image rejected
+            big = SimpleUploadedFile(
+                "big.png",
+                _make_png_bytes() + b"\x00" * (1024 * 1024 + 10),
+                content_type="image/png",
+            )
+            res_big = client.post(
+                f"/api/equipment/{eq.id}/photos/",
+                {"image": big},
+                format="multipart",
+            )
+            assert res_big.status_code == 400
+            assert "image" in res_big.data
+
+            # Delete photo
+            assert client.delete(f"/api/equipment/{eq.id}/photos/{photo_id}/").status_code == 204
+            assert not EquipmentPhoto.objects.filter(pk=photo_id).exists()
+
+    def test_unauthorized_users_get_403_on_equipment_and_photo_writes(self, tmp_path):
+        users = self._make_users()
+        with override_settings(MEDIA_ROOT=tmp_path):
+            eq = Equipment.objects.create(name="Oscilloscope", slug="oscilloscope")
+            photo = EquipmentPhoto.objects.create(
+                equipment=eq,
+                image=SimpleUploadedFile("p.png", _make_png_bytes(), content_type="image/png"),
+            )
+            payload = {"name": "Unauthorized Eq"}
+            photo_url = f"/api/equipment/{eq.id}/photos/"
+
+            # Visitor
+            anon = APIClient()
+            assert anon.post("/api/equipment/", payload, format="json").status_code in (401, 403)
+            assert anon.patch(f"/api/equipment/{eq.id}/", {"name": "Hack"}, format="json").status_code in (401, 403)
+            assert anon.delete(f"/api/equipment/{eq.id}/").status_code in (401, 403)
+            assert anon.post(
+                photo_url,
+                {"image": SimpleUploadedFile("x.png", _make_png_bytes(), content_type="image/png")},
+                format="multipart",
+            ).status_code in (401, 403)
+            assert anon.delete(f"{photo_url}{photo.id}/").status_code in (401, 403)
+
+            # Pending, rejected, ordinary member, team leader, unapproved directors
+            for role in ("pending", "rejected", "member", "leader", "pending_director", "rejected_director"):
+                client = APIClient()
+                client.force_authenticate(user=users[role])
+                assert client.post("/api/equipment/", payload, format="json").status_code == 403
+                assert client.patch(f"/api/equipment/{eq.id}/", {"name": "Hack"}, format="json").status_code == 403
+                assert client.delete(f"/api/equipment/{eq.id}/").status_code == 403
+                assert client.post(
+                    photo_url,
+                    {"image": SimpleUploadedFile("x.png", _make_png_bytes(), content_type="image/png")},
+                    format="multipart",
+                ).status_code == 403
+                assert client.delete(f"{photo_url}{photo.id}/").status_code == 403
+
+            eq.refresh_from_db()
+            assert eq.name == "Oscilloscope"
+            assert EquipmentPhoto.objects.filter(pk=photo.id).exists()

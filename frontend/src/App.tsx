@@ -3,7 +3,9 @@ import AppShell from '@/components/layout/AppShell'
 import HomePage from '@/pages/HomePage'
 import LaboratoryPage from '@/pages/LaboratoryPage'
 import TeamsPage from '@/pages/TeamsPage'
+import TeamDetailPage from '@/pages/TeamDetailPage'
 import MembersPage from '@/pages/MembersPage'
+import MemberDetailPage from '@/pages/MemberDetailPage'
 import NewsPage from '@/pages/NewsPage'
 import PublicationsPage from '@/pages/PublicationsPage'
 import EquipmentPage from '@/pages/EquipmentPage'
@@ -23,7 +25,9 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/laboratoire" element={<LaboratoryPage />} />
         <Route path="/equipes" element={<TeamsPage />} />
+        <Route path="/equipes/:slug" element={<TeamDetailPage />} />
         <Route path="/membres" element={<MembersPage />} />
+        <Route path="/membres/:slug" element={<MemberDetailPage />} />
         <Route path="/actualites" element={<NewsPage />} />
         <Route path="/publications" element={<PublicationsPage />} />
         <Route path="/equipements" element={<EquipmentPage />} />

@@ -151,3 +151,40 @@ export function usePublications(filters?: PublicationFilters) {
     isSaving: createMutation.isPending || updateMutation.isPending,
   }
 }
+
+interface PaginatedPublicationsResponse {
+  count: number
+  next: string | null
+  previous: string | null
+  results: Publication[]
+}
+
+const MAX_PUB_PAGES = 50
+
+export function useMemberPublications(memberId?: number) {
+  const { data: publications = [], isLoading, error } = useQuery<Publication[]>({
+    queryKey: ['member-publications', memberId],
+    queryFn: async () => {
+      const all: Publication[] = []
+      let page = 1
+
+      while (page <= MAX_PUB_PAGES) {
+        const response = await api.get<PaginatedPublicationsResponse>('/publications/', {
+          params: { author: String(memberId), page },
+        })
+        all.push(...response.data.results)
+        if (!response.data.next) {
+          break
+        }
+        page += 1
+      }
+
+      return all
+    },
+    enabled: Boolean(memberId),
+    staleTime: 1000 * 60 * 2,
+    retry: 1,
+  })
+
+  return { publications, isLoading, error }
+}

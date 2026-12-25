@@ -7,7 +7,7 @@ import { useLabSettings } from '@/hooks/useLabSettings'
 export default function HomePage() {
   const { t, i18n } = useTranslation()
   const { settings } = useLabSettings()
-  const { news, isLoading: newsLoading, error: newsError } = useNews()
+  const { news, isLoading: newsLoading, error: newsError } = useNews({ publishedOnly: true })
   const { publications, isLoading: pubsLoading, error: pubsError } = usePublications()
 
   const latestNews = (news || []).slice(0, 3)

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useMembers } from '@/hooks/useMembers'
 
@@ -34,7 +35,12 @@ export default function MembersPage() {
                 )}
                 <div>
                   <h2 className="text-lg font-semibold text-gray-900">
-                    {member.user.full_name}
+                    <Link
+                      to={`/membres/${member.slug}`}
+                      className="hover:text-primary-600 transition-colors"
+                    >
+                      {member.user.full_name}
+                    </Link>
                   </h2>
                   {member.user.member_type && (
                     <span className="text-xs text-primary-700 bg-primary-50 px-2 py-0.5 rounded-full">
@@ -69,7 +75,13 @@ export default function MembersPage() {
                 </p>
               )}
 
-              <div className="pt-2 mt-auto">
+              <div className="pt-2 mt-auto flex flex-wrap items-center justify-between gap-2">
+                <Link
+                  to={`/membres/${member.slug}`}
+                  className="text-xs font-medium text-primary-600 hover:underline"
+                >
+                  {t('members.viewProfile')} →
+                </Link>
                 <a
                   href={`/api/auth/profiles/${member.user.id}/cv/`}
                   className="inline-block text-xs font-medium text-primary-700 border border-primary-600 rounded px-3 py-1 hover:bg-primary-50 transition-colors"
