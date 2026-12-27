@@ -32,10 +32,19 @@
   "home": {
     "title": "Bienvenue au Laboratoire LITAN",
     "subtitle": "Laboratoire d'Informatique et des Technologies Avancées du Numérique",
+    "aboutTitle": "À propos du laboratoire",
+    "quickAccessTitle": "Accès rapide",
+    "quickAccess": {
+      "teams": "Découvrez les équipes de recherche et leurs axes thématiques.",
+      "publications": "Consultez les articles, communications et thèses du laboratoire.",
+      "equipment": "Explorez les plateformes et équipements scientifiques disponibles.",
+      "offers": "Retrouvez les sujets de stages, thèses et opportunités en cours."
+    },
     "latestNews": "Actualités récentes",
     "latestPublications": "Publications récentes",
     "viewAll": "Voir tout",
-    "learnMore": "En savoir plus"
+    "learnMore": "En savoir plus",
+    "ourPublications": "Nos publications"
   },
   "laboratory": {
     "title": "Présentation du laboratoire",

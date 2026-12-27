@@ -230,3 +230,23 @@
 - **Existing `test_litan` DB:** Run pytest with `--reuse-db`.
 - **Team membership management:** Only approved directors and site admins can add, remove, or change the role of team members; team leaders cannot manage memberships (they edit only their team's `description` and `research_axes`). Removing a team's current leader is blocked until another leader is assigned.
 - **Schema quirk noted (not changed, needs model approval):** `Team.acronym` is unique and non-null, so two teams cannot both have an empty `acronym=""`.
+
+
+---
+
+## 6. Final retouches - Riham
+- **Two-row desktop header** (`frontend/src/components/layout/Header.tsx`, `frontend/src/index.css`, commit `1c32bc8`): Split the sticky desktop header (`sticky top-0 z-40`) into a top bar (logo, FR/EN switcher, auth controls with `max-w-[14rem] truncate` on the profile link) and a full-width second row showing all 10 nav items with `flex flex-wrap items-center gap-1` and active-page highlighting. Removed horizontal scrolling and the unused `.nav-scrollbar` CSS rules (confirmed unused elsewhere in `frontend/`). Mobile drawer and keyboard navigation preserved.
+- **New home page** (`frontend/src/pages/HomePage.tsx`, `frontend/src/locales/fr/translation.json`, `frontend/src/locales/en/translation.json`): Added a blue gradient hero (`primary-900` → `primary-700` → `primary-600`) with subtle inline SVG background and two CTAs (`/laboratoire`, `/publications`) with white `focus-visible` outlines; added a lab introduction section displaying `useLabSettings().presentation` clamped to 4 lines (`line-clamp-4`) with a link to `/laboratoire` (no invented facts or numbers); added four quick-access cards (Équipes, Publications, Équipements, Offres) with inline SVG icons; balanced the recent-news grid for 1, 2, or 3 items using full literal Tailwind class names; kept recent publications. Added corresponding `home.*` keys in both `fr` and `en` translation files.
+- **Complete footer** (`frontend/src/components/layout/Footer.tsx`): Added Membres (`/membres`), Équipements (`/equipements`), and Liens utiles (`/liens`) to quick navigation using existing `nav.*` keys, arranged all 9 links in a compact 2-column grid for mobile and desktop, and raised copyright text contrast (`text-gray-500` → `text-gray-400`).
+- **Favicon** (`frontend/public/favicon.svg`, `frontend/index.html`): Created a blue rounded `"L"` SVG favicon (`#1e4096`) matching the header logo and updated `index.html` from `/vite.svg` to `/favicon.svg`. Confirmed `frontend/Dockerfile` copies `public/` into `dist/` via Vite and verified `/usr/share/nginx/html/favicon.svg` exists in the running `litan_frontend` container.
+- **Offer deadline date format** (`frontend/src/pages/OffersPage.tsx`): Added `formatDeadline()` using `Date.UTC` + `toLocaleDateString(i18n.language, { timeZone: 'UTC' })` so displayed deadlines follow the active language (`25/12/2026` in FR, `12/25/2026` in EN) matching `NewsPage.tsx` without timezone shifts. Display only; form `<input type="date">` and API payload unchanged.
+
+### Real Test & Build Results
+- **Backend tests:** `docker compose exec -T backend pytest --reuse-db` → **102 passed, 0 failed** (8 warnings, 22.44s).
+- **Frontend build:** `docker compose up -d --build frontend` → **exit code 0**, `tsc && vite build` passed (`191 modules transformed`, 4.21s; `dist/index.html` 0.49 kB, `dist/assets/index-BixM5R-D.css` 24.56 kB, `dist/assets/index-CNMGsIGy.js` 523.07 kB — existing Vite > 500 kB chunk warning).
+
+### Not done
+- Confirm the official full name of LITAN.
+- Official logo (current `"L"` badge and favicon are placeholders).
+- Official spelling of the school name in the footer (`Technologie` or `Technologies`).
+- Replace the demo data with real content.

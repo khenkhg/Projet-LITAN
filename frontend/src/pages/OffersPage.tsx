@@ -36,8 +36,19 @@ const makeEmptyForm = (defaultEmail = '', defaultTeam = ''): OfferFormState => (
   requirements: '',
 })
 
+/** Format an ISO YYYY-MM-DD date string in the active locale without timezone shift. */
+function formatDeadline(value: string, locale: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!match) return value
+  const [, year, month, day] = match
+  return new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))).toLocaleDateString(
+    locale,
+    { timeZone: 'UTC' },
+  )
+}
+
 export default function OffersPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { user, isApproved, isDirector, isSiteAdmin } = useAuth()
   const { teams } = useTeams()
   const {
@@ -385,7 +396,7 @@ export default function OffersPage() {
                     </span>
                   )}
                   <span>
-                    <strong>{t('offers.deadline')} :</strong> {offer.deadline}
+                    <strong>{t('offers.deadline')} :</strong> {formatDeadline(offer.deadline, i18n.language)}
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 pt-2">
