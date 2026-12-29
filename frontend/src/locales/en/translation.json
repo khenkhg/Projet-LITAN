@@ -32,10 +32,19 @@
   "home": {
     "title": "Welcome to LITAN Laboratory",
     "subtitle": "Laboratory of Computer Science and Advanced Digital Technologies",
+    "aboutTitle": "About the laboratory",
+    "quickAccessTitle": "Quick access",
+    "quickAccess": {
+      "teams": "Discover our research teams and thematic axes.",
+      "publications": "Browse the laboratory's articles, conference papers, and theses.",
+      "equipment": "Explore available scientific platforms and equipment.",
+      "offers": "Find current internship, thesis, and research opportunities."
+    },
     "latestNews": "Latest News",
     "latestPublications": "Latest Publications",
     "viewAll": "View all",
-    "learnMore": "Learn more"
+    "learnMore": "Learn more",
+    "ourPublications": "Our publications"
   },
   "laboratory": {
     "title": "About the Laboratory",

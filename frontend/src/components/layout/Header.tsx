@@ -35,7 +35,7 @@ export default function Header() {
   return (
     <header className="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-3 h-16">
+        <div className="flex items-center justify-between gap-3 h-16 lg:h-14">
           {/* Logo & lab name */}
           <Link to="/" className="flex items-center gap-3 shrink-0 whitespace-nowrap">
             <div className="w-9 h-9 bg-primary-700 rounded flex items-center justify-center shrink-0">
@@ -45,23 +45,6 @@ export default function Header() {
               {t('nav.brand')}
             </span>
           </Link>
-
-          {/* Desktop navigation (horizontally scrollable with custom thin scrollbar) */}
-          <nav
-            aria-label={t('nav.mainNavigation')}
-            onFocus={(e) => {
-              if (e.target instanceof HTMLElement) {
-                e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-              }
-            }}
-            className="hidden lg:flex items-center gap-1 flex-1 min-w-0 h-16 overflow-x-auto nav-scrollbar pt-1 px-1 scroll-px-2"
-          >
-            {NAV_ITEMS.map(({ key, path }) => (
-              <NavLink key={path} to={path} className={navLinkClass} end={path === '/'}>
-                {t(key)}
-              </NavLink>
-            ))}
-          </nav>
 
           {/* Language switcher & auth controls (never squeezed) */}
           <div className="hidden lg:flex items-center gap-3 shrink-0 whitespace-nowrap">
@@ -116,7 +99,7 @@ export default function Header() {
                     )}
                     <Link
                       to="/mon-profil"
-                      className="text-sm font-medium text-gray-700 hover:text-primary-700 whitespace-nowrap shrink-0"
+                      className="text-sm font-medium text-gray-700 hover:text-primary-700 whitespace-nowrap shrink-0 max-w-[14rem] truncate"
                       title={t('nav.myProfile')}
                     >
                       {user.first_name || user.email}
@@ -163,6 +146,20 @@ export default function Header() {
           </button>
         </div>
       </div>
+
+      {/* Desktop navigation (full width below top bar, no horizontal scroll) */}
+      <nav
+        aria-label={t('nav.mainNavigation')}
+        className="hidden lg:block border-t border-gray-100"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center gap-1">
+          {NAV_ITEMS.map(({ key, path }) => (
+            <NavLink key={path} to={path} className={navLinkClass} end={path === '/'}>
+              {t(key)}
+            </NavLink>
+          ))}
+        </div>
+      </nav>
 
       {/* Mobile drawer */}
       {mobileOpen && (

@@ -28,13 +28,16 @@ export default function Footer() {
             <h3 className="text-white font-medium mb-3 text-sm uppercase tracking-wider">
               {t('footer.quickLinks')}
             </h3>
-            <ul className="space-y-1 text-sm">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
               {[
                 { label: t('nav.laboratory'), path: '/laboratoire' },
                 { label: t('nav.teams'), path: '/equipes' },
+                { label: t('nav.members'), path: '/membres' },
                 { label: t('nav.news'), path: '/actualites' },
                 { label: t('nav.publications'), path: '/publications' },
+                { label: t('nav.equipment'), path: '/equipements' },
                 { label: t('nav.offers'), path: '/offres' },
+                { label: t('nav.links'), path: '/liens' },
                 { label: t('nav.contact'), path: '/contact' },
               ].map(({ label, path }) => (
                 <li key={path}>
@@ -62,7 +65,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="border-t border-gray-700 mt-8 pt-6 text-xs text-gray-500 text-center">
+        <div className="border-t border-gray-700 mt-8 pt-6 text-xs text-gray-400 text-center">
           {t('footer.rights', { year })}
         </div>
       </div>
