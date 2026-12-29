@@ -35,17 +35,39 @@ class MemberWorkViewSet(viewsets.ModelViewSet):
         qs = MemberWork.objects.select_related("member").filter(
             member__status=AccountStatus.APPROVED
         )
-        if is_director_or_admin(user):
-            return qs
-        if is_approved_user(user):
-            return qs.filter(
-                Q(visibility__in=[VisibilityLevel.PUBLIC, VisibilityLevel.INTERNAL])
-                | Q(member=user)
-            )
-        return qs.filter(visibility=VisibilityLevel.PUBLIC)
+        if not is_director_or_admin(user):
+            if is_approved_user(user):
+                qs = qs.filter(
+                    Q(visibility__in=[VisibilityLevel.PUBLIC, VisibilityLevel.INTERNAL])
+                    | Q(member=user)
+                )
+            else:
+                qs = qs.filter(visibility=VisibilityLevel.PUBLIC)
+
+        member_param = (self.request.query_params.get("member") or "").strip()
+        if member_param:
+            if member_param.isdigit():
+                qs = qs.filter(member_id=int(member_param))
+            else:
+                qs = qs.none()
+
+        mine_param = (self.request.query_params.get("mine") or "").strip().lower()
+        if mine_param in ("1", "true", "yes"):
+            if is_approved_user(user):
+                qs = qs.filter(member=user)
+            else:
+                qs = qs.none()
+
+        return qs
 
     def perform_create(self, serializer):
         if is_director_or_admin(self.request.user) and "member" in serializer.validated_data:
             serializer.save()
         else:
             serializer.save(member=self.request.user)
+
+    def perform_update(self, serializer):
+        if is_director_or_admin(self.request.user) and "member" in serializer.validated_data:
+            serializer.save()
+        else:
+            serializer.save(member=serializer.instance.member)

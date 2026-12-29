@@ -54,6 +54,8 @@ Comptes de test créés (mot de passe dev par défaut : `LitanDemo2026!`, person
 * **Responsable d'équipe** : `responsable.demo@estin.dz`
 * **Directeur / Administrateur** : `directeur.demo@estin.dz`
 
+> **Connexion par mot de passe (`/accounts/login/`)** : désactivée par défaut (`DJANGO_ENABLE_PASSWORD_LOGIN=False`, indépendamment de `DEBUG`). En production, gardez `DJANGO_ENABLE_PASSWORD_LOGIN=False` pour obliger les membres à se connecter via Google (`@estin.dz`). Pour tester les comptes de démo localement, ajoutez `DJANGO_ENABLE_PASSWORD_LOGIN=True` dans votre fichier `.env` local puis redémarrez le conteneur `backend`. Les comptes `REJECTED` restent toujours refusés, et la connexion Google ainsi que l'administration Django (`/admin/`) continuent de fonctionner.
+
 ---
 
 ## 🧪 Tests et Build Frontend

@@ -1,4 +1,5 @@
-import { useState, FormEvent } from 'react'
+import { useState, useEffect, FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import axios from 'axios'
 import { useAuth } from '@/hooks/useAuth'
@@ -54,11 +55,22 @@ const makeEmptyForm = (): FormState => ({
 
 export default function PublicationsPage() {
   const { t } = useTranslation()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { user, isApproved, isDirector, isSiteAdmin } = useAuth()
   const { teams } = useTeams()
   const { members } = useMembers()
 
-  const [filters, setFilters] = useState<PublicationFilters>({})
+  const teamFromUrl = searchParams.get('team') || undefined
+  const [filters, setFilters] = useState<PublicationFilters>(() =>
+    teamFromUrl ? { team: teamFromUrl } : {}
+  )
+
+  useEffect(() => {
+    setFilters((prev) => {
+      if (prev.team === teamFromUrl) return prev
+      return { ...prev, team: teamFromUrl }
+    })
+  }, [teamFromUrl])
   const [authorDraft, setAuthorDraft] = useState('')
   const {
     publications,
@@ -226,6 +238,9 @@ export default function PublicationsPage() {
   const resetFilters = () => {
     setFilters({})
     setAuthorDraft('')
+    const next = new URLSearchParams(searchParams)
+    next.delete('team')
+    setSearchParams(next, { replace: true })
   }
 
   return (
@@ -275,7 +290,17 @@ export default function PublicationsPage() {
         <select
           aria-label={t('publications.filterByTeam')}
           value={filters.team ?? ''}
-          onChange={(e) => setFilters((prev) => ({ ...prev, team: e.target.value || undefined }))}
+          onChange={(e) => {
+            const val = e.target.value || undefined
+            setFilters((prev) => ({ ...prev, team: val }))
+            const next = new URLSearchParams(searchParams)
+            if (val) {
+              next.set('team', val)
+            } else {
+              next.delete('team')
+            }
+            setSearchParams(next, { replace: true })
+          }}
           className="border border-gray-300 rounded px-3 py-2 text-sm bg-white"
         >
           <option value="">{t('publications.allTeams')}</option>

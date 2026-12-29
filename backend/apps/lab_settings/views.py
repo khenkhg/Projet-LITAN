@@ -1,23 +1,38 @@
-from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.accounts.permissions import IsDirectorOrAdmin
 from .models import LabSettings
+from .serializers import LabSettingsSerializer
 
 
 class LabSettingsView(APIView):
-    """Public laboratory presentation and contact information."""
+    """
+    Singleton laboratory presentation and contact settings.
+    - GET: public (AllowAny).
+    - PATCH / PUT: approved director or site admin only.
+    """
 
-    permission_classes = [AllowAny]
+    def get_permissions(self):
+        if self.request.method == "GET":
+            return [AllowAny()]
+        return [IsDirectorOrAdmin()]
 
     def get(self, request):
         obj = LabSettings.get()
-        return Response(
-            {
-                "name": obj.name,
-                "presentation": obj.presentation,
-                "contact_email": obj.contact_email,
-                "contact_phone": obj.contact_phone,
-                "address": obj.address,
-                "map_embed_url": obj.map_embed_url,
-            }
-        )
+        return Response(LabSettingsSerializer(obj).data)
+
+    def patch(self, request):
+        obj = LabSettings.get()
+        serializer = LabSettingsSerializer(obj, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+    def put(self, request):
+        obj = LabSettings.get()
+        serializer = LabSettingsSerializer(obj, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)

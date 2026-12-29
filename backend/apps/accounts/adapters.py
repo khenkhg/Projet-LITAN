@@ -20,11 +20,43 @@ ALLOWED_DOMAIN = "estin.dz"
 
 class LitanAccountAdapter(DefaultAccountAdapter):
     """
-    Disable traditional password signup. Only Google OAuth is allowed.
+    Disable traditional password signup and refuse REJECTED accounts on login.
+    Password login/reset/change URLs are gated separately by ENABLE_PASSWORD_LOGIN.
     """
 
     def is_open_for_signup(self, request):
         return False
+
+    def pre_login(
+        self,
+        request,
+        user,
+        *,
+        email_verification=None,
+        signal_kwargs=None,
+        email=None,
+        signup=False,
+        redirect_url=None,
+    ):
+        if user and getattr(user, "status", None) == AccountStatus.REJECTED:
+            return JsonResponse(
+                {
+                    "detail": (
+                        "Votre demande d'accès a été rejetée par l'administration du laboratoire. "
+                        "Contactez l'administration pour plus d'informations."
+                    )
+                },
+                status=403,
+            )
+        return super().pre_login(
+            request,
+            user,
+            email_verification=email_verification,
+            signal_kwargs=signal_kwargs,
+            email=email,
+            signup=signup,
+            redirect_url=redirect_url,
+        )
 
 
 class LitanSocialAccountAdapter(DefaultSocialAccountAdapter):

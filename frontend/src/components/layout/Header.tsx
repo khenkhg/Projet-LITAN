@@ -26,7 +26,7 @@ export default function Header() {
   const isFr = !isEn
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `px-2.5 py-2 rounded text-sm font-medium whitespace-nowrap transition-colors ${
+    `px-2.5 py-1.5 rounded text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
       isActive
         ? 'bg-primary-700 text-white'
         : 'text-gray-700 hover:bg-primary-50 hover:text-primary-700'
@@ -35,10 +35,10 @@ export default function Header() {
   return (
     <header className="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between gap-3 h-16">
           {/* Logo & lab name */}
-          <Link to="/" className="flex items-center gap-3 shrink-0">
-            <div className="w-9 h-9 bg-primary-700 rounded flex items-center justify-center">
+          <Link to="/" className="flex items-center gap-3 shrink-0 whitespace-nowrap">
+            <div className="w-9 h-9 bg-primary-700 rounded flex items-center justify-center shrink-0">
               <span className="text-white font-bold text-sm">L</span>
             </div>
             <span className="font-semibold text-gray-900 hidden sm:block">
@@ -46,53 +46,60 @@ export default function Header() {
             </span>
           </Link>
 
-          {/* Desktop navigation */}
+          {/* Desktop navigation (horizontally scrollable with custom thin scrollbar) */}
           <nav
             aria-label={t('nav.mainNavigation')}
-            className="hidden lg:flex items-center gap-1 overflow-x-auto"
+            onFocus={(e) => {
+              if (e.target instanceof HTMLElement) {
+                e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+              }
+            }}
+            className="hidden lg:flex items-center gap-1 flex-1 min-w-0 h-16 overflow-x-auto nav-scrollbar pt-1 px-1 scroll-px-2"
           >
             {NAV_ITEMS.map(({ key, path }) => (
               <NavLink key={path} to={path} className={navLinkClass} end={path === '/'}>
                 {t(key)}
               </NavLink>
             ))}
-            {/* Language switcher */}
-            <button
-              type="button"
-              aria-label={t('nav.languageLabel')}
-              aria-pressed={isEn}
-              onClick={() => i18n.changeLanguage('en')}
-              className={`hidden sm:inline-flex items-center px-2.5 py-1 rounded text-xs font-medium transition-colors gap-1.5 ${
-                isEn
-                  ? 'bg-primary-700 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              aria-label={t('nav.languageLabel')}
-              aria-pressed={isFr}
-              onClick={() => i18n.changeLanguage('fr')}
-              className={`hidden sm:inline-flex items-center px-2.5 py-1 rounded text-xs font-medium transition-colors gap-1.5 ${
-                isFr
-                  ? 'bg-primary-700 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              FR
-            </button>
           </nav>
 
-          {/* Auth controls */}
-          <div className="hidden lg:flex items-center gap-3">
+          {/* Language switcher & auth controls (never squeezed) */}
+          <div className="hidden lg:flex items-center gap-3 shrink-0 whitespace-nowrap">
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                aria-label={t('nav.languageLabel')}
+                aria-pressed={isEn}
+                onClick={() => i18n.changeLanguage('en')}
+                className={`inline-flex items-center shrink-0 whitespace-nowrap px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+                  isEn
+                    ? 'bg-primary-700 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                aria-label={t('nav.languageLabel')}
+                aria-pressed={isFr}
+                onClick={() => i18n.changeLanguage('fr')}
+                className={`inline-flex items-center shrink-0 whitespace-nowrap px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+                  isFr
+                    ? 'bg-primary-700 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                FR
+              </button>
+            </div>
+
             {isAuthenticated ? (
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 shrink-0 whitespace-nowrap">
                 {isPending ? (
                   <Link
                     to="/en-attente"
-                    className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 hover:bg-yellow-200 transition-colors"
+                    className="inline-flex items-center shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 hover:bg-yellow-200 transition-colors"
                   >
                     <span aria-hidden="true" className="mr-1">⏳</span>
                     {t('auth.pendingBadge')}
@@ -102,14 +109,14 @@ export default function Header() {
                     {canManageAccounts && (
                       <Link
                         to="/direction/comptes"
-                        className="px-2.5 py-1 rounded text-xs font-medium bg-primary-50 text-primary-700 hover:bg-primary-100 transition-colors whitespace-nowrap"
+                        className="px-2.5 py-1 rounded text-xs font-medium bg-primary-50 text-primary-700 hover:bg-primary-100 transition-colors whitespace-nowrap shrink-0"
                       >
                         {t('nav.directorAccounts')}
                       </Link>
                     )}
                     <Link
                       to="/mon-profil"
-                      className="text-sm font-medium text-gray-700 hover:text-primary-700 truncate max-w-[150px]"
+                      className="text-sm font-medium text-gray-700 hover:text-primary-700 whitespace-nowrap shrink-0"
                       title={t('nav.myProfile')}
                     >
                       {user.first_name || user.email}
@@ -120,7 +127,7 @@ export default function Header() {
                   type="button"
                   onClick={() => logout()}
                   disabled={isLoggingOut}
-                  className="px-3 py-1.5 border border-gray-300 text-gray-700 text-xs font-medium rounded hover:bg-gray-50 transition-colors disabled:opacity-50"
+                  className="px-3 py-1.5 border border-gray-300 text-gray-700 text-xs font-medium rounded hover:bg-gray-50 transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
                 >
                   {t('nav.logout')}
                 </button>
@@ -128,7 +135,7 @@ export default function Header() {
             ) : (
               <a
                 href="/accounts/google/login/"
-                className="px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded hover:bg-primary-700 transition-colors flex items-center gap-2"
+                className="px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded hover:bg-primary-700 transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
               >
                 <span>{t('auth.loginWithGoogle')}</span>
               </a>
@@ -142,7 +149,7 @@ export default function Header() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden p-2 rounded text-gray-600 hover:bg-gray-100"
+            className="lg:hidden p-2 rounded text-gray-600 hover:bg-gray-100 shrink-0"
           >
             {mobileOpen ? (
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -15,7 +15,7 @@ export interface Equipment {
   slug: string
   category: string
   description: string
-  specifications: Record<string, string | number>
+  specifications: Record<string, string | number | boolean>
   location: string
   booking_url: string | null
   is_operational: boolean
@@ -23,7 +23,50 @@ export interface Equipment {
   created_at: string
 }
 
-export type EquipmentPayload = Partial<Omit<Equipment, 'id' | 'slug' | 'photos' | 'created_at'>>
+export type EquipmentPayload = {
+  name: string
+  category: string
+  description: string
+  specifications: Record<string, string | number | boolean>
+  location: string
+  booking_url: string | null
+  is_operational: boolean
+}
+
+export interface UploadPhotoPayload {
+  equipmentId: number
+  image: File
+  caption: string
+  is_primary: boolean
+  order: number
+}
+
+interface PaginatedEquipmentResponse {
+  count: number
+  next: string | null
+  previous: string | null
+  results: Equipment[]
+}
+
+const MAX_PAGES = 50
+
+async function fetchAllEquipment(): Promise<Equipment[]> {
+  const all: Equipment[] = []
+  let page = 1
+
+  while (page <= MAX_PAGES) {
+    const response = await api.get<PaginatedEquipmentResponse>('/equipment/', {
+      params: { page },
+    })
+    all.push(...response.data.results)
+    if (!response.data.next) {
+      break
+    }
+    page += 1
+  }
+
+  return all
+}
 
 export function useEquipmentItem(id?: string) {
   return useQuery<Equipment>({
@@ -43,10 +86,7 @@ export function useEquipment() {
 
   const { data: equipment, isLoading, error, isFetching } = useQuery<Equipment[]>({
     queryKey: ['equipment'],
-    queryFn: async () => {
-      const response = await api.get('/equipment/')
-      return response.data.results
-    },
+    queryFn: fetchAllEquipment,
     staleTime: 1000 * 60 * 5,
     retry: 1,
   })
@@ -56,8 +96,8 @@ export function useEquipment() {
       const response = await api.post<Equipment>('/equipment/', newEquipment)
       return response.data
     },
-    onSuccess: (data) => {
-      queryClient.setQueryData<Equipment[]>(['equipment'], (old) => [...(old || []), data])
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['equipment'] })
     },
   })
 
@@ -67,9 +107,8 @@ export function useEquipment() {
       return response.data
     },
     onSuccess: (updated) => {
-      queryClient.setQueryData<Equipment[]>(['equipment'], (old) =>
-        (old || []).map((item) => (item.id === updated.id ? updated : item))
-      )
+      queryClient.invalidateQueries({ queryKey: ['equipment'] })
+      queryClient.setQueryData(['equipment', String(updated.id)], updated)
     },
   })
 
@@ -78,9 +117,34 @@ export function useEquipment() {
       await api.delete(`/equipment/${id}/`)
     },
     onSuccess: (_, id) => {
-      queryClient.setQueryData<Equipment[]>(['equipment'], (old) =>
-        (old || []).filter((item) => item.id !== id)
-      )
+      queryClient.invalidateQueries({ queryKey: ['equipment'] })
+      queryClient.removeQueries({ queryKey: ['equipment', String(id)] })
+    },
+  })
+
+  const uploadPhotoMutation = useMutation({
+    mutationFn: async ({ equipmentId, image, caption, is_primary, order }: UploadPhotoPayload) => {
+      const fd = new FormData()
+      fd.append('image', image)
+      fd.append('caption', caption)
+      fd.append('is_primary', String(is_primary))
+      fd.append('order', String(order))
+      const response = await api.post<EquipmentPhoto>(`/equipment/${equipmentId}/photos/`, fd)
+      return response.data
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['equipment'] })
+      queryClient.invalidateQueries({ queryKey: ['equipment', String(variables.equipmentId)] })
+    },
+  })
+
+  const deletePhotoMutation = useMutation({
+    mutationFn: async ({ equipmentId, photoId }: { equipmentId: number; photoId: number }) => {
+      await api.delete(`/equipment/${equipmentId}/photos/${photoId}/`)
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['equipment'] })
+      queryClient.invalidateQueries({ queryKey: ['equipment', String(variables.equipmentId)] })
     },
   })
 
@@ -89,8 +153,15 @@ export function useEquipment() {
     isLoading,
     error,
     isFetching,
-    addEquipment: addEquipmentMutation.mutate,
-    updateEquipment: updateEquipmentMutation.mutate,
-    deleteEquipment: deleteEquipmentMutation.mutate,
+    addEquipment: addEquipmentMutation.mutateAsync,
+    isCreating: addEquipmentMutation.isPending,
+    updateEquipment: updateEquipmentMutation.mutateAsync,
+    isUpdating: updateEquipmentMutation.isPending,
+    deleteEquipment: deleteEquipmentMutation.mutateAsync,
+    isDeleting: deleteEquipmentMutation.isPending,
+    uploadPhoto: uploadPhotoMutation.mutateAsync,
+    isUploadingPhoto: uploadPhotoMutation.isPending,
+    deletePhoto: deletePhotoMutation.mutateAsync,
+    isDeletingPhoto: deletePhotoMutation.isPending,
   }
 }

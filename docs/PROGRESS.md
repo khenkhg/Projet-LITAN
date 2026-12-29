@@ -1,7 +1,7 @@
 # LITAN Website — Relay Progress Log (`docs/PROGRESS.md`)
 
-**Branch:** `Dina` (Turn 5 of 6)
-**Current status:** Batch 1, 2, 3, 4.1–4.6 & 5 (director approval UI, a11y/mobile pass, demo seed command, README/docs) COMPLETE. Phase 1 ("essentiel") code complete pending final team confirmations & Phase 2/3 items.
+**Branch:** `Sarah` (Turn 6 of 6)
+**Current status:** Batch 1–5 & 6.1–6.7 (Member works on `/mon-profil`, Team page editor & `/equipes/:slug`, News publishing, Individual member page `/membres/:slug`, Useful links, Equipment & photos, Lab settings on `/laboratoire` & `/contact`) COMPLETE. All planned Phase 1 ("essentiel") code items are complete pending final team confirmations & manual browser QA.
 
 ---
 
@@ -102,6 +102,82 @@
 - `backend/apps/accounts/tests/test_seed_demo_data.py` *(new)*: 2 tests checking `DEBUG=False` refusal and idempotent execution creating all expected records and 3 accounts.
 - `README.md`: Removed unverified `Nâama` reference (kept only `LITAN` per `cahier_des_charges.pdf`), switched to `docker compose` v2, documented `seed_demo_data`, `pytest`, frontend build, and routes.
 
+### Batch 6.1 — Member Works (`MemberWork`) on `/mon-profil`
+- `backend/apps/works/views.py`: Prevented non-director/admin owners from reassigning `member` on PATCH/PUT via `perform_update`; added `?member=<id>` and `?mine=1` query filters applied after Law 18-07 visibility and `APPROVED`-member filtering (no model/migration changes).
+- `backend/apps/works/serializers.py`: Added `validate()` rejecting `end_date < start_date` on create and partial update (comparing against stored dates).
+- `backend/apps/works/tests/test_works_api.py`: Added 4 tests covering ownership reassignment block (PATCH/PUT/POST + director override), date order validation (create + partial PATCH), `?mine=1`/`?member=` filtering with pagination (22 works across 2 pages) and privacy, and permissions for visitor/pending/other member.
+- `frontend/src/hooks/useWorks.ts` *(new)*: Typed `useMyWorks` hook fetching all pages of `/api/works/?mine=1` with create/update/delete mutations.
+- `frontend/src/components/profile/MemberWorksSection.tsx` *(new)* & `frontend/src/pages/ProfileEditPage.tsx`: Added "Mes travaux" section on `/mon-profil` with category, title, status, visibility, include-in-CV, and optional fields (description, role, institution/partner, start/end dates, order), date validation, and delete confirmation.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `works.*` translation keys.
+
+### Batch 6.2 — Team Page Editor, Detail Page (`/equipes/:slug`) & `?team=` Publications Filter
+- `backend/apps/teams/views.py`: Converted `TeamViewSet` to `ModelViewSet` with `AllowAny` reads, `IsDirectorOrAdmin` create/delete, and `CanEditTeam` updates (`description` & `research_axes` for own team's approved leader; all fields for director/admin). Returns `403` if a non-director tries to change `name`, `slug`, `acronym`, or `leader`. Creates `TeamSlugRedirect` automatically when `slug` changes (cleaning up reverse redirect loops). Catches `ProtectedError` on delete (HTTP 400 when offers exist). Added `id` to `TeamSlugRedirectView` response.
+- `backend/apps/teams/serializers.py`: Made `leader` writable by approved users only (still serialized safely without `email`, `null` if unapproved). Added read-only `members` containing only active memberships of `APPROVED` users, never exposing emails, and enforcing Law 18-07 visibility on `photo` & `research_domains` via `_get_viewer_tier`/`_can_see`. Added `validate_research_axes` and `validate_acronym` (returns HTTP 400 instead of HTTP 500 on duplicate/empty acronym; no model/migration changes).
+- `backend/apps/teams/tests/test_teams_api.py`: Added 7 tests covering leader edit of description/axes, 403 on leader rename/acronym/leader/create/delete, 403 for visitor/pending/rejected/ordinary member/other team leader, director create/rename/redirect/delete, duplicate empty acronym HTTP 400, delete blocked by offers HTTP 400, and Law 18-07 member visibility (active & approved only, no email).
+- `frontend/src/hooks/useTeams.ts`: Added `TeamMember`, `createTeam`/`updateTeam`/`deleteTeam` mutations, and `useTeamBySlug` (handles redirect resolution).
+- `frontend/src/pages/TeamDetailPage.tsx` *(new)* & `frontend/src/App.tsx`: Added `/equipes/:slug` with automatic `<Navigate>` redirect for old slugs, summary, research axes, leader, active approved members, team publications + `/publications?team=<slug>` link, inline editor (leader: description & axes; director/admin: all fields), and confirmed delete button for director/admin.
+- `frontend/src/pages/TeamsPage.tsx`: Linked cards to `/equipes/:slug` and added director/admin team creation form.
+- `frontend/src/pages/PublicationsPage.tsx`: Read and sync `?team=` URL query parameter via `useSearchParams()`.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `teams.*` translation keys.
+
+### Batch 6.3 — News Publishing for Team Leaders & Director
+- `backend/apps/news/views.py`: Converted `NewsViewSet` to `ModelViewSet` with `AllowAny` reads and `CanManageNews` writes (director/admin manages all news including lab-wide; approved team leader manages only news for teams they lead). Blocks author tampering and team reassignment (`403`) for non-directors. Filters drafts out for visitors/pending/rejected/ordinary members/other team leaders, and supports `?published=1` so the home page never shows drafts.
+- `backend/apps/news/serializers.py`: Made `author` read-only; added safe `author_name` (hidden for unapproved users, never exposes `email`), `team_name`, and `team_slug`; auto-generates unique slugs (<= 200 chars) on creation; preserves existing slug when editing a title; sets `published_at` automatically on create and when publishing a draft; keeps `validate_image_upload` validation.
+- `backend/apps/news/tests/test_news_api.py` *(new)*: 6 tests covering leader CRUD + auto slug + slug preserved on title edit + auto `published_at`, `403` on lab-wide/other-team/team-move/author-tamper, `403` for visitor/pending/rejected/ordinary member/other leader, director CRUD on lab-wide news, draft privacy + `?published=1`, and image upload validation + unapproved author hiding.
+- `frontend/src/hooks/useNews.ts`: Added `publishedOnly` option (`?published=1`) and `createNews`/`updateNews`/`deleteNews` mutations supporting `FormData` image uploads.
+- `frontend/src/pages/HomePage.tsx`: Uses `useNews({ publishedOnly: true })` so drafts never appear on the home page.
+- `frontend/src/pages/NewsPage.tsx`: Added **Publier une actualité** / Edit / Delete UI (with confirmation dialog and `role="alert"` save/upload errors), team scope selector (restricted to led teams for leaders; includes lab-wide for director/admin), featured image upload, and draft badge.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `news.*` translation keys.
+
+### Batch 6.4 — Individual Member Page (`/membres/:slug`) & Directory Pagination
+- `backend/apps/accounts/views.py`: Added public `GET /api/auth/profiles/by-slug/<slug>/` action on `MemberProfileViewSet` using the `APPROVED`-only queryset (pending, rejected, and unknown slugs return `404`) and `MemberProfileSerializer` (Law 18-07 per-field visibility enforced; hidden fields and `*_visibility` flags omitted).
+- `backend/apps/accounts/tests/test_member_detail_api.py` *(new)*: 5 tests covering `by-slug` visibility levels across visitor/pending/rejected/member/owner/director, `404` for pending/rejected/unknown slugs, `/api/auth/profiles/` pagination with 23 approved members (hiding pending/rejected), `/api/publications/?author=<user_id>` pagination with 22 papers excluding other members' papers, and `/api/works/?member=<id>` visibility filtering.
+- `frontend/src/hooks/useMembers.ts`: Updated `useMembers()` to fetch all pages of `/api/auth/profiles/` (no longer capped at 20) and added `useMemberBySlug(slug)`.
+- `frontend/src/hooks/usePublications.ts` & `useWorks.ts`: Added `useMemberPublications(memberId)` (all pages of `?author=<id>`) and `useMemberWorks(memberId)` (all pages of `?member=<id>`).
+- `frontend/src/pages/MemberDetailPage.tsx` *(new)* & `frontend/src/App.tsx`: Added `/membres/:slug` displaying photo/avatar, status, team links (`/equipes/:slug`), bio, research domains, visible contact fields, http/https-only external links (`target="_blank" rel="noopener noreferrer"`, strict ORCID ID normalization), all member publications, all visible works, and CV PDF download.
+- `frontend/src/pages/MembersPage.tsx` & `TeamDetailPage.tsx`: Linked directory and team member cards to `/membres/:slug`.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `members.*` keys.
+
+### Batch 6.5 — Useful Links Management (Director / Site Admin)
+- `backend/apps/useful_links/views.py`: Converted `UsefulLinkViewSet` to `ModelViewSet` with `AllowAny` reads (still hiding `is_internal=True` from visitors, pending, and rejected users) and `IsDirectorOrAdmin` writes (`create`/`update`/`partial_update`/`destroy`).
+- `backend/apps/useful_links/serializers.py`: Added `validate_url` allowing only `http://` and `https://` URLs on both create and update.
+- `backend/apps/useful_links/tests/test_useful_links_api.py`: Kept internal-visibility test and added 3 tests covering director/site-admin CRUD, `403` for visitor/pending/rejected/ordinary member/team leader/pending director/rejected director, and non-`http(s)` URL rejection (`400`) on both create and update.
+- `frontend/src/hooks/useUsefulLinks.ts`: Updated to fetch all pages of `/api/useful-links/` and added `createLink`/`updateLink`/`deleteLink` mutations.
+- `frontend/src/pages/LinksPage.tsx`: Added **Ajouter un lien** / Edit / Delete UI (with confirmation dialog and `role="alert"` error banners) visible only to approved directors/site admins, and restricted clickable URLs to `http://`/`https://`.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `links.*` translation keys.
+
+### Batch 6.6 — Equipment & Photos Management (Director / Site Admin)
+- `backend/apps/equipment/views.py`: Converted `EquipmentViewSet` to `ModelViewSet` with `AllowAny` reads and `IsDirectorOrAdmin` writes; added `POST /api/equipment/<id>/photos/` (multipart, validated via `EquipmentPhotoSerializer` → `validate_image_upload` for size, extension, and real Pillow image content) and `DELETE /api/equipment/<id>/photos/<photo_id>/`.
+- `backend/apps/equipment/serializers.py`: Auto-generates unique slugs (<= 100 chars) on create, preserves existing slug on rename, validates `booking_url` is `http://`/`https://` only, and validates `specifications` is a JSON object of scalar values.
+- `backend/apps/equipment/tests/test_equipment_api.py`: Kept both existing tests and added 3 tests covering director/site-admin CRUD + slug preservation + invalid `booking_url`/`specifications`, photo upload validation (valid PNG, bad extension, fake image, oversized) + delete, and `403` for visitor/pending/rejected/ordinary member/team leader/pending director/rejected director.
+- `frontend/src/hooks/useEquipment.ts`: Fetches all pages of `/api/equipment/` and adds `addEquipment`/`updateEquipment`/`deleteEquipment`/`uploadPhoto`/`deletePhoto` async mutations with query invalidation.
+- `frontend/src/pages/EquipmentPage.tsx` & `EquipmentDetailPage.tsx`: Added director/site-admin create/edit/delete forms (with key-value specs editor and confirmation prompts before deleting equipment or a photo), photo upload/delete UI, and `role="alert"` error banners.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `equipment.*` translation keys.
+
+### Batch 6.7 — Lab Settings Editing on `/laboratoire` & `/contact` (Director / Site Admin)
+- `backend/apps/lab_settings/serializers.py` *(new)*: Added `LabSettingsSerializer` validating non-blank `name`, `contact_email`, and safe `https://` `map_embed_url` (empty string allowed to clear the map; rejects `http://`, `javascript:`, `data:`, `ftp://`, and malformed/whitespace URLs).
+- `backend/apps/lab_settings/views.py`: Added `PATCH` (`partial=True`, preserving omitted fields) and `PUT` on `LabSettingsView` restricted to `IsDirectorOrAdmin` (`GET` remains `AllowAny`).
+- `backend/apps/lab_settings/tests/test_lab_settings.py`: Kept existing test and added 3 tests covering director/site-admin partial updates preserving untouched fields, `403` for visitor/pending/rejected/ordinary member/team leader/pending director/rejected director, and validation of `map_embed_url`/`contact_email`/`name` (including clearing map URL).
+- `frontend/src/hooks/useLabSettings.ts`: Added `updateLabSettings` mutation (`PATCH /api/lab-settings/`).
+- `frontend/src/pages/LaboratoryPage.tsx`: Added director/site-admin **Modifier la présentation** inline form (sends only `name` and `presentation`, preserving contact info & map URL) with `role="alert"` error / `role="status"` success banners.
+- `frontend/src/pages/ContactPage.tsx`: Added director/site-admin **Modifier les coordonnées** inline form (sends only `contact_email`, `contact_phone`, `address`, `map_embed_url`, preserving `name` & `presentation`), safe `https://` guard on the map `<iframe>`, and `role="alert"` error / `role="status"` success banners.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `laboratory.*` and `contact.*` translation keys.
+
+### Batch 6.8 — Team Membership Management (Director / Site Admin Only)
+- `backend/apps/teams/serializers.py`: Extracted `serialize_team_member` helper (no email, respects Law 18-07 `photo`/`research_domains` visibility) and added `TeamMemberAddSerializer` (`APPROVED` users only) & `TeamMemberRoleSerializer`.
+- `backend/apps/teams/views.py`: Added `IsDirectorOrAdmin`-only actions on `TeamViewSet` — `POST /api/teams/<id>/members/` (rejects duplicates with `400`, reactivates inactive memberships), `PATCH /api/teams/<id>/members/<user_id>/` (updates `role_in_team`), and `DELETE /api/teams/<id>/members/<user_id>/` (keeps user account; **blocks removing the team's current leader with HTTP 400 until another leader is assigned**). **Decision:** only approved directors/site admins manage team memberships, **not** team leaders.
+- `backend/apps/teams/tests/test_teams_api.py`: Added 3 tests covering director/site-admin add/role-update/remove + reactivation + `400` on duplicate/pending/rejected/unknown users, blocking removal of current leader until another leader is assigned, and `403` for visitor/pending/rejected/ordinary member/**own team leader**/**other team leader**/pending director/rejected director.
+- `frontend/src/hooks/useTeams.ts`: Added `addTeamMember`, `updateTeamMember`, and `removeTeamMember` mutations invalidating `['teams']`, `['team']`, `['members']`, and `['member-by-slug']`.
+- `frontend/src/pages/TeamDetailPage.tsx`: Added director/site-admin-only **Ajouter un membre** form, inline **Modifier le rôle** editor, and confirmed **Retirer** button with `role="status"`/`role="alert"` feedback.
+- `frontend/src/locales/fr/translation.json` & `en/translation.json`: Added `teams.*` membership translation keys.
+
+### Batch 6.9 — Password Login Gate (`DJANGO_ENABLE_PASSWORD_LOGIN`)
+- `backend/config/settings.py`: Added `ENABLE_PASSWORD_LOGIN` read from `DJANGO_ENABLE_PASSWORD_LOGIN` (default `False`, completely independent of `DEBUG`).
+- `backend/config/urls.py`: Added `_password_auth_guard` wrapping `/accounts/login/`, `/accounts/reauthenticate/`, `/accounts/password/change/`, `/accounts/password/set/`, and `/accounts/password/reset/` (and done/key sub-routes) before `include("allauth.urls")`, returning HTTP `403` JSON when disabled. Google OAuth (`/accounts/google/login/`) and Django admin (`/admin/login/` via `ModelBackend`) remain enabled.
+- `backend/apps/accounts/adapters.py`: Overrode `LitanAccountAdapter.pre_login()` to refuse `status=REJECTED` accounts (`403` JSON) even when password login is enabled for local demo testing.
+- `.env.example` & `README.md`: Documented `DJANGO_ENABLE_PASSWORD_LOGIN=False` (keep `False` in production; set `True` only in local `.env` for demo testing).
+- `backend/apps/accounts/tests/test_password_login_gate.py` *(new)*: 4 tests verifying default `False` independent of `DEBUG=True`, all password routes blocked when `False`, Google login and `/admin/login/` still working when `False`, and approved-allowed / `REJECTED`-refused behavior when `True`.
+
 ---
 
 ## 2. Extra Fixes (beyond original work list)
@@ -127,8 +203,8 @@
 ---
 
 ## 3. Tests & Build
-- **Backend tests:** Full suite at end of Batch 5: **61 passed, 0 failed** (8 warnings, 5.17s). Includes 2 new tests in `accounts/tests/test_seed_demo_data.py`.
-- **Frontend build:** `docker compose build frontend` **passed** at end of Batch 5 (including `tsc && vite build`, 9.8s).
+- **Backend tests:** Full suite at end of Batch 6.9: **99 passed, 0 failed** (8 warnings). Includes 4 new tests in `accounts/tests/test_password_login_gate.py`.
+- **Frontend build:** `docker compose up -d --build frontend` **passed** at end of Batch 6.8 (including `tsc && vite build`).
 - **Public API smoke check**: 9/9 public endpoints returned HTTP 200 JSON (verified at end of Batch 3); `/api/equipment/`, `/api/equipment/1/`, and `/media/equipment/photos/photo-test_MUYu1hs.png` verified HTTP 200 after Nginx media mount fix.
 
 ---
@@ -137,7 +213,7 @@
 - **Phase 1 remaining confirmations / items not built here:**
   - Confirm official full expansion of **LITAN** with the team (not spelled out in `docs/cahier_des_charges.pdf`; previously `README.md` said `Nâama` while `frontend/src/locales/fr/translation.json` line 32 says `"Laboratoire d'Informatique et Technologies Avancées du Numérique"` — kept only `LITAN` in `README.md`).
   - Manual visual check of `/direction/comptes`, mobile drawer, and keyboard navigation in a live browser (not performed here).
-  - Phase 1 member-facing CRUD UIs not yet built as dedicated pages (still manageable via Django Admin / API): team page editor for team leaders, member works (`MemberWork`) UI on `/mon-profil`, news publishing UI for team leaders/directors.
+  - All Phase 1 ("essentiel") member-facing CRUD UIs are now implemented (member works on `/mon-profil`, team page editor & `/equipes/:slug`, news publishing on `/actualites`).
   - Known issue (not changed): `settings.py` has `SOCIALACCOUNT_LOGIN_ON_GET = True`.
   - Phase 2/3 items (out of scope for Phase 1): events calendar, research project pages, global search, multiple CV templates & English CV, ORCID import, external associate account workflow, online offer applications, dashboard/stats, annual PDF report, deployment guide/user guides/"note de choix".
 
@@ -152,4 +228,5 @@
 - **`Leader` / `author.member` / `supervisor_name` omit `email` and hide non-`APPROVED` users.**
 - **Known issue (not changed yet):** `settings.py` has `SOCIALACCOUNT_LOGIN_ON_GET = True`.
 - **Existing `test_litan` DB:** Run pytest with `--reuse-db`.
+- **Team membership management:** Only approved directors and site admins can add, remove, or change the role of team members; team leaders cannot manage memberships (they edit only their team's `description` and `research_axes`). Removing a team's current leader is blocked until another leader is assigned.
 - **Schema quirk noted (not changed, needs model approval):** `Team.acronym` is unique and non-null, so two teams cannot both have an empty `acronym=""`.

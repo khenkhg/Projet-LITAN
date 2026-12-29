@@ -43,18 +43,57 @@ export interface MemberProfile {
   links_visibility?: VisibilityLevel
 }
 
+interface PaginatedProfilesResponse {
+  count: number
+  next: string | null
+  previous: string | null
+  results: MemberProfile[]
+}
+
+const MAX_PAGES = 50
+
+async function fetchAllMembers(): Promise<MemberProfile[]> {
+  const all: MemberProfile[] = []
+  let page = 1
+
+  while (page <= MAX_PAGES) {
+    const response = await api.get<PaginatedProfilesResponse>('/auth/profiles/', {
+      params: { page },
+    })
+    all.push(...response.data.results)
+    if (!response.data.next) {
+      break
+    }
+    page += 1
+  }
+
+  return all
+}
+
 export function useMembers() {
   const { data: members, isLoading, error, isFetching } = useQuery<MemberProfile[]>({
     queryKey: ['members'],
-    queryFn: async () => {
-      const response = await api.get('/auth/profiles/')
-      return response.data.results
-    },
+    queryFn: fetchAllMembers,
     staleTime: 1000 * 60 * 5,
     retry: 1,
   })
 
   return { members, isLoading, error, isFetching }
+}
+
+export function useMemberBySlug(slug?: string) {
+  const { data: member, isLoading, error } = useQuery<MemberProfile>({
+    queryKey: ['member-by-slug', slug],
+    queryFn: async () => {
+      const response = await api.get<MemberProfile>(`/auth/profiles/by-slug/${slug}/`)
+      return response.data
+    },
+    enabled: Boolean(slug),
+    staleTime: 1000 * 60 * 2,
+    retry: false,
+  })
+
+  return { member, isLoading, error }
 }
 
 export function useMyProfile(userId?: number) {
@@ -79,6 +118,7 @@ export function useMyProfile(userId?: number) {
     onSuccess: (updated) => {
       queryClient.setQueryData(['my-profile', userId], updated)
       queryClient.invalidateQueries({ queryKey: ['members'] })
+      queryClient.invalidateQueries({ queryKey: ['member-by-slug', updated.slug] })
     },
   })
 

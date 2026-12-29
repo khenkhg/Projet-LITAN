@@ -1,18 +1,24 @@
-from rest_framework.viewsets import ReadOnlyModelViewSet
+from rest_framework.viewsets import ModelViewSet
 from rest_framework import permissions
-from apps.accounts.permissions import is_approved_user
+from apps.accounts.permissions import IsDirectorOrAdmin, is_approved_user
 from .models import UsefulLink
 from .serializers import UsefulLinkSerializer
 
 
-class UsefulLinkViewSet(ReadOnlyModelViewSet):
+class UsefulLinkViewSet(ModelViewSet):
     """
-    Public catalog of useful research links.
-    Internal links (is_internal=True) are returned only to logged-in APPROVED members.
+    Catalog of useful research links.
+    - Read: public (AllowAny); internal links (is_internal=True) are returned
+      only to logged-in APPROVED members.
+    - Create/Update/Delete: approved director or site admin only.
     """
 
     serializer_class = UsefulLinkSerializer
-    permission_classes = [permissions.AllowAny]
+
+    def get_permissions(self):
+        if self.action in ("list", "retrieve"):
+            return [permissions.AllowAny()]
+        return [IsDirectorOrAdmin()]
 
     def get_queryset(self):
         if is_approved_user(self.request.user):
