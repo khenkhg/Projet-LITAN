@@ -1,3 +1,4 @@
+
 # LITAN Website — Relay Progress Log (`docs/PROGRESS.md`)
 
 **Branch:** `Sarah` (Turn 6 of 6)
@@ -225,12 +226,12 @@
 - **Pending/rejected authenticated users treated as visitors:** Never receive `internal` data.
 - **`TeamSlugRedirectView` returns HTTP 200 JSON:** Matches docstring contract for SPA routing.
 - **`BibtexListExportView` empty returns 200 `{"bibtex": ""}`.**
-- **`Leader` / `author.member` / `supervisor_name` omit `email` and hide non-`APPROVED` users.**
+- **`Leader` / `author.member` / `supervisor_name` omit `email` and hide non-`APPROVED` users.
 - **Known issue (not changed yet):** `settings.py` has `SOCIALACCOUNT_LOGIN_ON_GET = True`.
 - **Existing `test_litan` DB:** Run pytest with `--reuse-db`.
 - **Team membership management:** Only approved directors and site admins can add, remove, or change the role of team members; team leaders cannot manage memberships (they edit only their team's `description` and `research_axes`). Removing a team's current leader is blocked until another leader is assigned.
 - **Schema quirk noted (not changed, needs model approval):** `Team.acronym` is unique and non-null, so two teams cannot both have an empty `acronym=""`.
-
+- **Documentation maintenance:** Progress notes are organized by implementation batch, with completed work, verification results, and remaining tasks recorded separately.
 
 ---
 
